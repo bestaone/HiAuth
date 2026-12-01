@@ -18,7 +18,7 @@ public class UnpapiController {
         data.put("name", "hiauth-resource");
         data.put("description", "hiauth-resource");
         data.put("version", "1.0.0");
-        return R.success(data);
+        return R.ok(data);
     }
 
 }

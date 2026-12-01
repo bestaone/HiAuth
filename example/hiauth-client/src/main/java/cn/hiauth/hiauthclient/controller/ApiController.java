@@ -19,7 +19,7 @@ public class ApiController {
     @GetMapping("/getAuth")
     public R<Authentication> getAuth(HttpServletRequest request) {
         Authentication auth = SessionContextHolder.getAuthentication();
-        return R.success(auth);
+        return R.ok(auth);
     }
 
 }

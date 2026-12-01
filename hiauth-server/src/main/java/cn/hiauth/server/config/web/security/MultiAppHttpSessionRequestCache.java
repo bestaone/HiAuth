@@ -5,8 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.core.log.LogMessage;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
-import org.springframework.security.web.PortResolver;
-import org.springframework.security.web.PortResolverImpl;
 import org.springframework.security.web.savedrequest.DefaultSavedRequest;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
@@ -26,7 +24,6 @@ public class MultiAppHttpSessionRequestCache extends HttpSessionRequestCache {
 
     static final String SAVED_REQUEST = "SPRING_SECURITY_SAVED_REQUEST";
 
-    private PortResolver portResolver = new PortResolverImpl();
 
     private boolean createSessionAllowed = true;
 
@@ -45,7 +42,7 @@ public class MultiAppHttpSessionRequestCache extends HttpSessionRequestCache {
             return;
         }
         if (this.createSessionAllowed || request.getSession(false) != null) {
-            DefaultSavedRequest savedRequest = new DefaultSavedRequest(request, this.portResolver, this.matchingRequestParameterName);
+            DefaultSavedRequest savedRequest = new DefaultSavedRequest(request, this.matchingRequestParameterName);
             request.getSession().setAttribute(this.sessionAttrName, savedRequest);
             // 自定义逻辑
             String clientId = request.getParameter(OAuth2ParameterNames.CLIENT_ID);

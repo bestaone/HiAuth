@@ -16,6 +16,6 @@ public class Client {
     private String authSuccessRedirectUri;
     private Boolean checkPermission;
     private String cachePrefix;
-    private Integer cacheExpire = 60 * 60 * 5;
+    private Integer cacheExpire = 60 * 5;
 
 }

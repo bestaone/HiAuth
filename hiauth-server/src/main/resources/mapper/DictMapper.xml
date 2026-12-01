@@ -5,20 +5,23 @@
     <!-- 通用查询映射结果 -->
     <resultMap id="BaseResultMap" type="Dict">
         <result column="id" property="id"/>
-        <result column="cid" property="cid"/>
+        <result column="tid" property="tid"/>
         <result column="sort" property="sort"/>
         <result column="code" property="code"/>
-        <result column="p_code" property="pCode"/>
+        <result column="pid" property="pid"/>
         <result column="name" property="name"/>
         <result column="value" property="value"/>
-        <result column="is_enable" property="isEnable"/>
-        <result column="create_time" property="createTime"/>
+        <result column="enabled" property="enabled"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
         <result column="has_child" property="hasChild"/>
     </resultMap>
 
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
-        id, cid, sort, code, p_code, name, value, is_enable, create_time
+        id, tid, sort, code, pid, name, value, enabled, created_at, created_by, updated_at, updated_by
     </sql>
 
 </mapper>

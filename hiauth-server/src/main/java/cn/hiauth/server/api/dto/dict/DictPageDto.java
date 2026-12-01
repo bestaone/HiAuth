@@ -14,13 +14,13 @@ public class DictPageDto extends PageBody {
     private String keyword;
 
     @Schema(description = "租户ID")
-    private Long cid;
+    private Long tid;
 
-    @Schema(description = "员工号")
+    @Schema(description = "编号")
     private String code;
 
-    @Schema(description = "父编码")
-    private String pCode;
+    @Schema(description = "父节点ID")
+    private Long pid;
 
     @Schema(description = "名称")
     private String name;
@@ -31,20 +31,19 @@ public class DictPageDto extends PageBody {
     @Override
     public LambdaQueryWrapper<Dict> toQueryWapper() {
         LambdaQueryWrapper<Dict> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(Dict::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(Dict::getTid, tid);
         }
-        if (StringUtils.hasText(pCode)) {
-            // 通过父编码查询字典值
-            queryWrapper.like(Dict::getPCode, pCode);
-        } else if (isRoot) {
+        if (pid != null) {
+            // 通过父节点ID查询字典值
+            queryWrapper.eq(Dict::getPid, pid);
+        } else if (Boolean.TRUE.equals(isRoot)) {
             // 查询字典分类
-            queryWrapper.isNull(Dict::getPCode);
+            queryWrapper.eq(Dict::getPid, 0L);
         }
         if (StringUtils.hasText(keyword)) {
             queryWrapper.and(wrapper -> wrapper.like(Dict::getName, keyword)
-                    .or().like(Dict::getCode, keyword)
-                    .or().like(Dict::getPCode, keyword));
+                    .or().like(Dict::getCode, keyword));
         }
         if (StringUtils.hasText(code)) {
             queryWrapper.like(Dict::getCode, code);

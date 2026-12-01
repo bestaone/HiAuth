@@ -3,4 +3,7 @@ spring.application.name: ordersvc
 logging.level.root: INFO
 
 # Nacos注册中心配置
-spring.cloud.nacos.discovery.server-addr: 192.168.1.250:8848
+spring.cloud.nacos.discovery:
+  server-addr: 192.168.88.189:8848
+  username: nacos
+  password: nacos

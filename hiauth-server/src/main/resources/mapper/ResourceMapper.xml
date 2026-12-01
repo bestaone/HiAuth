@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.hiauth.server.mapper.ResourceMapper">
+
+    <sql id="Base_Column_List">
+        r.id, r.pid, r.app_id, r.tid, r.permission, r.path, r.api, r.sort,
+        r.name, r.type, r.icon, r.actions, r.visible, r.remark, r.extend,
+        r.created_at, r.updated_at
+    </sql>
+
+    <update id="syncTenantByAppId">
+        UPDATE t_resource r SET tid = COALESCE(a.tid, 0), updated_at = statement_timestamp()
+        FROM t_app a
+        WHERE a.id = #{appId} AND r.app_id = a.id AND r.tid IS DISTINCT FROM COALESCE(a.tid, 0)
+    </update>
+
+</mapper>

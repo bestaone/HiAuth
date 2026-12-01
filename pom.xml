@@ -7,21 +7,13 @@
 
     <groupId>cn.hiauth</groupId>
     <artifactId>HiAuth</artifactId>
-    <version>3.0.0-SNAPSHOT</version>
+    <version>4.0.0</version>
     <packaging>pom</packaging>
 
     <modules>
-<!--        <module>hiauth-client-starter</module>-->
+        <module>hiauth-client-starter</module>
         <module>hiauth-server</module>
-        <module>example/hiauth-server-exp</module>
-        <module>example/hiauth-client-exp</module>
-        <module>example/demo</module>
-        <module>example/himall</module>
-        <module>example/hiauth-client</module>
-        <module>example/spring-cloud</module>
-        <module>example/spring-cloud-with-hiauth-client</module>
-        <module>example/wechat-login</module>
-        <module>example/resource</module>
+        <module>example</module>
     </modules>
 
 </project>

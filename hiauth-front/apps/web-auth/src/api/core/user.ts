@@ -1,97 +1,73 @@
-import type { UserInfo } from '@vben/types';
-
-import type { LimitDto, PageDto, PageVo } from '#/api/core/common';
+import type { AccountLimitDto, AccountVo } from '#/api';
+import type { PageDto, PageVo } from '#/api/core/common';
 
 import { requestClient } from '#/api/request';
 
 export interface UserPageDto extends PageDto {
-  keyword: string;
-  name: string;
-  username: string;
-  phoneNum: string;
-  gender: number;
-  status: number;
-  regtime: string[];
-  isSysAdmin: boolean;
-}
-
-export interface UserLimitDto extends LimitDto {
+  tid?: string;
+  orgIds?: string[];
   keyword?: string;
+  name?: string;
 }
 
 export interface UserCreateDto {
+  tid?: string;
+  accountId?: string;
+  no?: string;
   name?: string;
-  avatar?: string;
-  username?: string;
-  phoneNum?: string;
-  gender?: number;
-  status?: number;
-  isSysAdmin?: boolean;
+  email?: string;
+  isTenantAdmin?: boolean;
+  orgIds?: string[];
+  roleIds?: string[];
 }
 
 export interface UserUpdateDto {
   id: string;
+  accountId?: string;
+  no?: string;
   name?: string;
-  avatar?: string;
-  username?: string;
-  phoneNum?: string;
-  gender?: number;
-  status?: number;
-  isSysAdmin?: boolean;
+  email?: string;
+  isTenantAdmin?: boolean;
+  orgIds?: string[];
+  roleIds?: string[];
 }
 
 export interface UserVo {
   id: string;
+  tid: string;
+  accountId: string;
+  no: string;
   name: string;
-  avatar: string;
-  username: string;
-  phoneNum: string;
-  gender: number;
-  status: number;
-  regtime: string;
-  lastLoginTime: string;
-  isSysAdmin: boolean;
+  email: string;
+  createdAt: string;
+  isTenantAdmin: boolean;
+  orgIds: string[];
 }
 
-/**
- * @description：用户性别
- */
-export const GenderType = { 0: '未知', 1: '男', 2: '女' };
-export const GenderTypeOpt = [
-  { label: '未知', value: 0 },
-  { label: '男', value: 1 },
-  { label: '女', value: 2 },
-];
-
-/**
- * 获取用户信息
- */
-export async function getUserInfoApi() {
-  return requestClient.post<UserInfo>('/api/common/userInfo');
-}
-
-export async function pageUserApi(params: UserPageDto) {
+export const pageUserApi = (params: UserPageDto) => {
   return requestClient.post<PageVo<UserVo>>(
-    '/api/adminSpace/userMgr/page',
+    '/api/tenantSpace/userMgr/page',
     params,
   );
-}
+};
 
-export async function getUserByIdApi(id: string) {
-  return requestClient.post<UserVo>(
-    `/api/adminSpace/userMgr/findById?id=${id}`,
-  );
-}
+export const getUserByIdApi = async (id: string) => {
+  return requestClient.post<UserVo>(`/api/tenantSpace/userMgr/findById?id=${id}`);
+};
 
 // 新增用户
-export async function createUserApi(params: UserCreateDto) {
-  return requestClient.post<UserVo>('/api/adminSpace/userMgr/create', params);
-}
+export const createUserApi = (params: UserCreateDto) => {
+  return requestClient.post<UserVo>('/api/tenantSpace/userMgr/create', params);
+};
 
-export async function updateUserApi(params: UserUpdateDto) {
-  return requestClient.post<UserVo>('/api/adminSpace/userMgr/update', params);
-}
+export const updateUserApi = (params: UserUpdateDto) => {
+  return requestClient.post<UserVo>('/api/tenantSpace/userMgr/update', params);
+};
 
-export async function deleteUsersApi(params: { ids: string[] }) {
-  return requestClient.post('/api/adminSpace/userMgr/delete', params);
-}
+export const deleteUsersApi = (params: { ids: string[] }) => {
+  return requestClient.post('/api/tenantSpace/userMgr/delete', params);
+};
+
+export const findAccountApi = (params: AccountLimitDto) => {
+  return requestClient.post<AccountVo[]>('/api/tenantSpace/userMgr/findAccount', params);
+};

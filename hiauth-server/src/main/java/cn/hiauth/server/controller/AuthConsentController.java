@@ -78,7 +78,7 @@ public class AuthConsentController {
 
         static {
             scopeDescriptions.put(OidcScopes.PROFILE, "此应用程序将能够读取您的个人资料信息。");
-            scopeDescriptions.put("user", "This application will be able to read your user information.");
+            scopeDescriptions.put("user", "This application will be able to read your account information.");
             scopeDescriptions.put("message.read", "This application will be able to read your message.");
             scopeDescriptions.put("message.write", "This application will be able to add new messages. It will also be able to edit and delete existing messages.");
             scopeDescriptions.put("other.scope", "This is another scope example of a scope description.");

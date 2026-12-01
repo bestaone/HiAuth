@@ -11,9 +11,9 @@ import org.springframework.util.StringUtils;
 @Data
 public class AppLimitDto extends LimitBody {
 
-    @TableField("cid")
-    @Schema(description = "创建应用的企业CID")
-    private Long cid;
+    @TableField("tid")
+    @Schema(description = "创建应用的企业TID")
+    private Long tid;
 
     @Schema(description = "名称")
     private String name;
@@ -21,8 +21,8 @@ public class AppLimitDto extends LimitBody {
     @Override
     public LambdaQueryWrapper<App> toQueryWapper() {
         LambdaQueryWrapper<App> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(App::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(App::getTid, tid);
         }
         if (StringUtils.hasText(name)) {
             queryWrapper.eq(App::getName, name);

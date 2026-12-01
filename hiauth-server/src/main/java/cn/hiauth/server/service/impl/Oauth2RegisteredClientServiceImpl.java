@@ -21,8 +21,8 @@ public class Oauth2RegisteredClientServiceImpl extends ServiceImpl<Oauth2Registe
     }
 
     @Override
-    public IPage<Oauth2RegisteredClient> pageByCorpId(Page<Oauth2RegisteredClient> page, LambdaQueryWrapper<Oauth2RegisteredClient> queryWapper, Long corpId) {
-        return this.baseMapper.pageByCorpId(page, queryWapper, corpId);
+    public IPage<Oauth2RegisteredClient> pageByTenantId(Page<Oauth2RegisteredClient> page, LambdaQueryWrapper<Oauth2RegisteredClient> queryWapper, Long tenantId) {
+        return this.baseMapper.pageByTenantId(page, queryWapper, tenantId);
     }
 
 }

@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
+import java.util.Collections;
 
 public class SmsCodeAuthenticationToken extends AbstractAuthenticationToken {
 
@@ -15,7 +16,7 @@ public class SmsCodeAuthenticationToken extends AbstractAuthenticationToken {
     private String captcha;
 
     public SmsCodeAuthenticationToken(String formToken, String clientId, String phone, String smsCode, String captcha) {
-        super(null);
+        super(Collections.emptyList());
         this.formToken = formToken;
         this.clientId = clientId;
         this.principal = phone;

@@ -9,11 +9,12 @@ spring.security.oauth2.client:
     #认证服务器信息
     hiauth-server:
       # 如果你私有化部署了 HiAuth服务，请将此地址替换为私有部署的认证服务器地址
+      #issuer-uri: http://127.0.0.1:8080
       issuer-uri: http://auth.hiauth.cn
-      authorizationUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
-      tokenUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
-      userInfoUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
-      jwkSetUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
+      authorization-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
+      token-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
+      user-info-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
+      jwk-set-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
       #userNameAttribute: name
   registration:
     hiauth-code:
@@ -42,10 +43,10 @@ hiauth.client:
     - /unpapi/**
 
 spring.data.redis:
-  host: 192.168.3.143
-  port: 26379
-  database: 0
+  host: 192.168.88.189
+  port: 6379
+  database: 5
   username:
-  password: Vking1357!
+  password: abc123
   timeout: 10000
   connect-timeout: 10000

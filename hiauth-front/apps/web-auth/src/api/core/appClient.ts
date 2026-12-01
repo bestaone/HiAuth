@@ -4,18 +4,18 @@ import type { LimitDto, PageDto, PageVo } from '#/api/core/common';
 import { requestClient } from '#/api/request';
 
 export interface AppClientPageDto extends PageDto {
-  cid?: string;
+  tid?: string;
   keyword?: string;
 }
 
 export interface AppClientLimitDto extends LimitDto {
-  cid?: string;
+  tid?: string;
   name?: string;
 }
 
 export interface AppClientCreateDto {
   appIds: string[];
-  corpId?: string;
+  tenantId?: string;
 }
 
 export interface AppClientUpdateDto {
@@ -30,16 +30,16 @@ export interface AppClientUpdateDto {
 
 export interface AppClientDeleteDto {
   appIds: string[];
-  corpId: string;
+  tenantId: string;
 }
 
 export interface AppClientVo {
   id: string;
-  cid: string;
+  tid: string;
   appId: string;
   name: string;
   icon: string;
-  createTime: string;
+  createdAt: string;
   remark: string;
   clientId: string;
   clientSecret: string;
@@ -51,53 +51,53 @@ export interface AppClientVo {
 
 export const pageAppClientApi = (params: AppClientPageDto) => {
   return requestClient.post<PageVo<AppClientVo>>(
-    `/api/corpSpace/appClientMgr/page`,
+    `/api/tenantSpace/appClientMgr/page`,
     params,
   );
 };
 
 export const getAppClientByIdApi = async (id: string) => {
   return requestClient.post<AppClientVo>(
-    `/api/corpSpace/appClientMgr/findById?id=${id}`,
+    `/api/tenantSpace/appClientMgr/findById?id=${id}`,
   );
 };
 
 // 新增用户
 export const addAppClientsApi = async (params: AppClientCreateDto) => {
   return requestClient.post<AppClientVo>(
-    `/api/corpSpace/appClientMgr/add`,
+    `/api/tenantSpace/appClientMgr/add`,
     params,
   );
 };
 
 export const createAppClientApi = async (params: AppClientCreateDto) => {
   return requestClient.post<AppClientVo>(
-    `/api/corpSpace/appClientMgr/create`,
+    `/api/tenantSpace/appClientMgr/create`,
     params,
   );
 };
 
 export const updateAppClientApi = async (params: AppClientUpdateDto) => {
   return requestClient.post<AppClientVo>(
-    `/api/corpSpace/appClientMgr/update`,
+    `/api/tenantSpace/appClientMgr/update`,
     params,
   );
 };
 
 export const deleteAppClientsApi = async (params: { ids: string[] }) => {
-  return requestClient.post(`/api/corpSpace/appClientMgr/delete`, params);
+  return requestClient.post(`/api/tenantSpace/appClientMgr/delete`, params);
 };
 
 export const limitHaveAppApi = async (params: AppClientLimitDto) => {
   return requestClient.post<AppVo[]>(
-    `/api/corpSpace/appClientMgr/limitHaveApp`,
+    `/api/tenantSpace/appClientMgr/limitHaveApp`,
     params,
   );
 };
 
 export const limitNotHaveAppApi = async (params: AppClientLimitDto) => {
   return requestClient.post<AppVo[]>(
-    `/api/corpSpace/appClientMgr/limitNotHaveApp`,
+    `/api/tenantSpace/appClientMgr/limitNotHaveApp`,
     params,
   );
 };

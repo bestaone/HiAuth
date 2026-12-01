@@ -21,21 +21,21 @@ public class HiAuthClientSessionController {
     @GetMapping(value = "/api/common/user/info")
     public R<UserinfoVo> userInfo() {
         Authentication auth = SessionContextHolder.getContext().getAuth();
-        return R.success(UserinfoVo.toVo(auth));
+        return R.ok(UserinfoVo.toVo(auth));
     }
 
     @ResponseBody
-    @PostMapping(value = "/api/common/myCorps")
-    public R<List<SecurityCorp>> myCorps() {
+    @PostMapping(value = "/api/common/myTenants")
+    public R<List<SecurityTenant>> myTenants() {
         Authentication auth = SessionContextHolder.getContext().getAuth();
-        List<SecurityCorp> corps = securityService.loadUserCorps(auth.getUserId());
-        return R.success(corps);
+        List<SecurityTenant> tenants = securityService.loadTenants(auth.getAccountId());
+        return R.ok(tenants);
     }
 
     @ResponseBody
-    @PostMapping(value = "/api/common/switchCorp")
-    public R<Boolean> switchCorp(@RequestParam("id") Long id) {
-        return R.success(securityService.switchCorp(id));
+    @PostMapping(value = "/api/common/switchTenant")
+    public R<Boolean> switchTenant(@RequestParam(name = "tid", required = false) Long tid) {
+        return R.ok(securityService.switchTenant(tid));
     }
 
 }

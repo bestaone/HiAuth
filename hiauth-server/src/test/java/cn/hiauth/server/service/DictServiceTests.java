@@ -15,7 +15,12 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import cn.webestar.scms.security.SessionContextHolder;
+import cn.webestar.scms.security.SessionPrincipal;
+import org.junit.jupiter.api.AfterEach;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * 字典
@@ -33,23 +38,30 @@ class DictServiceTests {
     @Resource
     private DictService service;
 
+    @AfterEach
+    void clearSession() {
+        SessionContextHolder.clear();
+    }
+
     @Test
     public void CRUDTest() {
 
         //add
         Dict o = new Dict();
-        o.setCid(1L);
+        o.setTid(10001L);
         o.setSort(1);
         o.setCode(txt);
-        o.setPCode(txt);
+        o.setPid(0L);
         o.setName(txt);
         o.setValue(txt);
-        o.setIsEnable(false);
-        o.setCreateTime(LocalDateTime.now());
+        o.setEnabled(false);
+        SessionContextHolder.bind(new SessionPrincipal(10001L, 101L, "creator", 11L, null, null, null, "{}"));
         service.save(o);
         Assert.notNull(o.getId(), "添加失败");
 
         //update
+        var createdAt = service.getById(o.getId()).getCreatedAt();
+        SessionContextHolder.bind(new SessionPrincipal(10001L, 102L, "editor", 12L, null, null, null, "{}"));
         o.setCode(txtNew);
         service.updateById(o);
 
@@ -65,9 +77,16 @@ class DictServiceTests {
 
         //find root
         DictPageDto dto = new DictPageDto();
-        dto.setCid(1L);
-        oPage = service.pageByPcode(page, null, txt, false);
+        dto.setTid(10001L);
+        dto.setCode(txtNew);
+        oPage = service.pageByPid(page, dto.toQueryWapper());
         Assert.isTrue(oPage.getTotal() > 0, "分页查询失败");
+
+        Dict record = oPage.getRecords().getFirst();
+        assertEquals(11L, record.getCreatedBy());
+        assertEquals(12L, record.getUpdatedBy());
+        assertEquals(createdAt, record.getCreatedAt());
+        assertNotNull(record.getUpdatedAt());
 
         //delete
         service.removeById(o.getId());

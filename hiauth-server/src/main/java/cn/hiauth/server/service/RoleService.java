@@ -5,6 +5,7 @@ import cn.hiauth.server.entity.Role;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -12,10 +13,12 @@ import java.util.Set;
  */
 public interface RoleService extends IService<Role> {
 
-    List<Role> findByEmpId(Long empId);
+    List<Role> findByUserId(Long userId);
 
-    void setEmpRole(Long cid, Long empId, Set<Long> roleIds);
+    void setUserRole(Long userId, Set<Long> roleIds);
 
     Boolean auth(RoleAuthDto dto);
+
+    Map<Long, List<String>> findActions(Long roleId, Long appId);
 
 }

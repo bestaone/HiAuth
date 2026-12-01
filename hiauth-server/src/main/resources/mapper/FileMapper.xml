@@ -10,11 +10,12 @@
         <result column="name" property="name"/>
         <result column="ext" property="ext"/>
         <result column="data" property="data"/>
+        <result column="created_at" property="createdAt"/>
     </resultMap>
 
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
-        id, origin_name, code, name, ext, data
+        id, origin_name, code, name, ext, data, created_at
     </sql>
 
 </mapper>

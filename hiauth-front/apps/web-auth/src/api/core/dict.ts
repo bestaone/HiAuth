@@ -11,13 +11,13 @@ export interface DictPageDto extends PageDto {
 
 export interface DictLimitDto extends LimitDto {
   keyword?: string;
-  pcode?: string;
+  pid?: string;
 }
 
 export interface DictCreateDto {
   sort?: number;
   code?: string;
-  pcode?: string;
+  pid?: string;
   name?: string;
   value?: string;
 }
@@ -26,58 +26,61 @@ export interface DictUpdateDto {
   id: string;
   sort?: number;
   code?: string;
-  pcode?: string;
+  pid?: string;
   name?: string;
   value?: string;
-  isEnable?: boolean;
+  enabled?: boolean;
 }
 
 export interface DictVo {
   id: string;
   sort: number;
   code: string;
-  pCode: string;
+  pid: string;
   name: string;
   value: string;
-  isEnable: boolean;
-  createTime: string;
+  enabled: boolean;
+  createdAt: string;
+  createdBy?: string | null;
+  updatedAt: string;
+  updatedBy?: string | null;
   hasChild: boolean;
 }
 
 export async function pageDictApi(params: DictPageDto) {
   return requestClient.post<PageVo<DictVo>>(
-    '/api/corpSpace/dictMgr/page',
+    '/api/tenantSpace/dictMgr/page',
     params,
   );
 }
 
 export async function getDictByIdApi(id: string) {
-  return requestClient.post<DictVo>(`/api/corpSpace/dictMgr/findById?id=${id}`);
+  return requestClient.post<DictVo>(`/api/tenantSpace/dictMgr/findById?id=${id}`);
 }
 
 // 新增用户
 export async function createDictApi(params: DictCreateDto) {
-  return requestClient.post<DictVo>('/api/corpSpace/dictMgr/create', params);
+  return requestClient.post<DictVo>('/api/tenantSpace/dictMgr/create', params);
 }
 
 export async function updateDictApi(params: DictUpdateDto) {
-  return requestClient.post<DictVo>('/api/corpSpace/dictMgr/update', params);
+  return requestClient.post<DictVo>('/api/tenantSpace/dictMgr/update', params);
 }
 
 export async function deleteDictApi(params: { ids: string[] }) {
-  return requestClient.post('/api/corpSpace/dictMgr/delete', params);
+  return requestClient.post('/api/tenantSpace/dictMgr/delete', params);
 }
 
 export async function findDictApi(params: DictLimitDto) {
   return requestClient.post<DictVo[]>(
-    '/api/corpSpace/dictMgr/findDict',
+    '/api/tenantSpace/dictMgr/findDict',
     params,
   );
 }
 
 export async function findSubDictApi(params: DictLimitDto) {
   return requestClient.post<DictVo[]>(
-    '/api/corpSpace/dictMgr/findSubDict',
+    '/api/tenantSpace/dictMgr/findSubDict',
     params,
   );
 }

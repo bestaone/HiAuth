@@ -7,16 +7,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-public class AppClientLimitDto extends LimitBody {
+public class AppClientLimitDto extends LimitBody<Entity> {
 
     @Schema(description = "租户id")
-    private Long cid;
+    private Long tid;
 
     @Schema(description = "名称")
     private String name;
 
     @Override
-    public <T extends Entity> LambdaQueryWrapper<T> toQueryWapper() {
+    public LambdaQueryWrapper<Entity> toQueryWapper() {
         return null;
     }
 

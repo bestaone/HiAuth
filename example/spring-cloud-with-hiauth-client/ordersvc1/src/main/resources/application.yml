@@ -3,7 +3,10 @@ spring.application.name: ordersvc
 logging.level.root: INFO
 
 # Nacos注册中心配置
-spring.cloud.nacos.discovery.server-addr: 192.168.1.250:8848
+spring.cloud.nacos.discovery:
+  server-addr: 192.168.88.189:8848
+  username: nacos
+  password: nacos
 
 # HiAuth Client 配置
 app.security.enable: true
@@ -11,10 +14,10 @@ hiauth.client.cachePrefix: himall
 
 # Redis配置
 spring.data.redis:
-  host: 192.168.3.143
-  port: 26379
+  host: 192.168.88.189
+  port: 6379
   database: 5
   username:
-  password: Vking1357!
+  password: abc123
   timeout: 10000
   connect-timeout: 10000

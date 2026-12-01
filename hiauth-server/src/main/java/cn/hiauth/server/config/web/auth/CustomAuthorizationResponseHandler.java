@@ -1,8 +1,8 @@
 //package cn.hiauth.server.config.web.auth;
 //
-//import cn.hiauth.server.entity.CorpAppInfo;
+//import cn.hiauth.server.entity.TenantAppInfo;
 //import cn.hiauth.server.entity.Oauth2RegisteredClient;
-//import cn.hiauth.server.mapper.CorpAppMapper;
+//import cn.hiauth.server.mapper.TenantAppMapper;
 //import cn.hiauth.server.service.Oauth2RegisteredClientService;
 //import jakarta.servlet.http.HttpServletRequest;
 //import jakarta.servlet.http.HttpServletResponse;
@@ -23,7 +23,7 @@
 //import java.util.List;
 //import java.util.Objects;
 //
-///**
+/// **
 // * 自定义授权响应处理，后期看看能不能删除这个自定义功能，把对应的功能写到CustomAuthenticationSuccessHandler中
 // */
 //@Slf4j
@@ -33,11 +33,11 @@
 //
 //    private Oauth2RegisteredClientService oauth2RegisteredClientService;
 //
-//    private CorpAppMapper corpAppMapper;
+//    private TenantAppMapper tenantAppMapper;
 //
-//    public CustomAuthorizationResponseHandler(Oauth2RegisteredClientService oauth2RegisteredClientService, CorpAppMapper corpAppMapper) {
+//    public CustomAuthorizationResponseHandler(Oauth2RegisteredClientService oauth2RegisteredClientService, TenantAppMapper tenantAppMapper) {
 //        this.oauth2RegisteredClientService = oauth2RegisteredClientService;
-//        this.corpAppMapper = corpAppMapper;
+//        this.tenantAppMapper = tenantAppMapper;
 //    }
 //
 //    @Override
@@ -93,7 +93,7 @@
 //
 //        log.info("4: {}、{}、{}", client.getAppId(), loginRedirectUri, redirectUri);
 //        // 检查是否有权限
-//        List<CorpAppInfo> cpis = corpAppMapper.limitCorpAppInfoByUserId(authUser.getUserId(), client.getAppId());
+//        List<TenantAppInfo> cpis = tenantAppMapper.limitTenantAppInfoByAccountId(authUser.getAccountId(), client.getAppId());
 //        if (cpis == null || cpis.isEmpty()) {
 //            return redirectUri;
 //        }

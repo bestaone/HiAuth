@@ -5,7 +5,7 @@ import cn.hiauth.wechatlogin.config.web.security.phone.SmsCodeAuthenticationProv
 import cn.hiauth.wechatlogin.config.web.security.wechat.QrCodeAuthenticationFilter;
 import cn.hiauth.wechatlogin.config.web.security.wechat.QrCodeAuthenticationProvider;
 import cn.hiauth.wechatlogin.service.CustomUserDetailsService;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -102,8 +102,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager() {
-        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
-        daoAuthenticationProvider.setUserDetailsService(customUserDetailsService());
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(customUserDetailsService());
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder());
         SmsCodeAuthenticationProvider smsCodeAuthenticationProvider = new SmsCodeAuthenticationProvider(customUserDetailsService());
         QrCodeAuthenticationProvider qrCodeAuthenticationProvider = new QrCodeAuthenticationProvider(customUserDetailsService());

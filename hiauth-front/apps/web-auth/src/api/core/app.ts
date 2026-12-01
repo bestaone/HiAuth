@@ -27,7 +27,7 @@ export interface AppVo {
   id: string;
   name: string;
   icon: string;
-  createTime: string;
+  createdAt: string;
   remark: string;
 }
 

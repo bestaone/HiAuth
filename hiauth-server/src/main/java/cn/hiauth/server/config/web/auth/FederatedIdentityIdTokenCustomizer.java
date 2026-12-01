@@ -46,9 +46,9 @@ public final class FederatedIdentityIdTokenCustomizer implements OAuth2TokenCust
     private Map<String, Object> extractClaims(Authentication principal) {
         Map<String, Object> claims = new HashMap<>(5);
         if (principal.getPrincipal() instanceof AuthUser authUser) {
-            claims.put("cid", authUser.getCid());
-            claims.put("userId", authUser.getUserId());
-            claims.put("empId", authUser.getEmpId());
+            claims.put(CustomAuthUserAttrs.TID, authUser.getTid());
+            claims.put(CustomAuthUserAttrs.ACCOUNT_ID, authUser.getAccountId());
+            claims.put(CustomAuthUserAttrs.USER_ID, authUser.getUserId());
         } else if (principal.getPrincipal() instanceof OidcUser oidcUser) {
             OidcIdToken idToken = oidcUser.getIdToken();
             claims = idToken.getClaims();

@@ -56,7 +56,7 @@ $ mvn spring-boot:run
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.5</version>
+		<version>3.5.0</version>
 		<relativePath/>
 	</parent>
     
@@ -164,7 +164,7 @@ public class IndexController {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    @Value("${spring.security.oauth2.client.provider.hiauth-server.userInfoUri}")
+    @Value("${spring.security.oauth2.client.provider.hiauth-server.user-info-uri}")
     private String userInfoUri;
 
     @GetMapping("/")
@@ -192,14 +192,14 @@ public class IndexController {
 ```json
 {
   "sub": "corpadmin",
-  "empId": 1,
+  "userId": 1,
   "avatarUrl": "/unpapi/image/2c924149ddfe4bd181959ee9bede10c0.jpeg",
   "appId": 91,
   "name": "企业管理员",
   "phoneNum": "13400000001",
-  "userId": 11,
+  "accountId": 11,
   "authorities": [],
-  "cid": 1,
+  "tid": 1,
   "username": "corpadmin"
 }
 ```

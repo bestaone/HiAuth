@@ -1,14 +1,14 @@
 package cn.hiauth.client.resource;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
 /**
  * @author zgs
  */
 @Slf4j
-@Configuration
+@AutoConfiguration
 @EnableConfigurationProperties({HiAuthClientResourceProperties.class})
 public class HiAuthClientResourceAutoConfig {
 

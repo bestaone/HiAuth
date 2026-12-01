@@ -2,15 +2,16 @@ package cn.hiauth.server.config.web.security.wechat;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 public class QrCodeAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
 
     public QrCodeAuthenticationFilter(String processUrl) {
-        super(new AntPathRequestMatcher(processUrl));
+        super(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, processUrl));
     }
 
     /**

@@ -1,6 +1,6 @@
 package cn.hiauth.server.entity;
 
-import cn.webestar.scms.commons.entity.BasicDO;
+import cn.webestar.scms.commons.entity.CommonDo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
 import java.util.Map;
 
 @Data
@@ -17,11 +16,11 @@ import java.util.Map;
 @EqualsAndHashCode(callSuper = false)
 @TableName(value = "t_app", autoResultMap = true)
 @Schema(name = "App", description = "应用")
-public class App extends BasicDO<Long> {
+public class App extends CommonDo<Long> {
 
-    @TableField("cid")
-    @Schema(description = "创建应用的企业CID")
-    private Long cid;
+    @TableField("tid")
+    @Schema(description = "创建应用的企业TID")
+    private Long tid;
 
     @TableField("name")
     @Schema(description = "名称")
@@ -32,16 +31,8 @@ public class App extends BasicDO<Long> {
     private String icon;
 
     @TableField("home")
-    @Schema(description = "图标")
+    @Schema(description = "主页")
     private String home;
-
-    @TableField("create_time")
-    @Schema(description = "创建时间")
-    private LocalDateTime createTime;
-
-    @TableField("creator")
-    @Schema(description = "创建人")
-    private Long creator;
 
     @TableField("remark")
     @Schema(description = "说明")

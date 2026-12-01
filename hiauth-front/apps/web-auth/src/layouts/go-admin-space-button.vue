@@ -1,22 +1,20 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
-import { resetAllStores, useAccessStore } from '@vben/stores';
+import { resetAllStores } from '@vben/stores';
 
 import { Button } from 'ant-design-vue';
 
-import { intoAdminSpaceApi } from '#/api/core/corp';
+import { intoAdminSpaceApi } from '#/api/core/tenant';
 import { useAuthStore } from '#/store';
 
 const router = useRouter();
-const accessStore = useAccessStore();
 const authStore = useAuthStore();
 
 async function onClick() {
-  await intoAdminSpaceApi();
-  const { accessToken } = accessStore;
+  const tokens = await intoAdminSpaceApi();
   resetAllStores();
-  await authStore.changeSpace(accessToken ?? '', async () => {
+  await authStore.changeSpace(tokens, async () => {
     await router.replace(`/?r=${Date.now()}`);
   });
 }

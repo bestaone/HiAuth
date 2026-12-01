@@ -3,7 +3,7 @@ import type { LimitDto, PageDto, PageVo } from '#/api/core/common';
 import { requestClient } from '#/api/request';
 
 export interface RolePageDto extends PageDto {
-  cid?: string;
+  tid?: string;
   name?: string;
 }
 
@@ -12,62 +12,63 @@ export interface RoleLimitDto extends LimitDto {
 }
 
 export interface RoleCreateDto {
-  cid?: string;
+  tid?: string;
   name?: string;
-  remark?: string;
-  isEnable?: boolean;
+  description?: string;
+  enabled?: boolean;
 }
 
 export interface RoleUpdateDto {
   id: string;
   name?: string;
-  remark?: string;
-  isEnable?: boolean;
+  description?: string;
+  enabled?: boolean;
 }
 
 export interface RoleAuthDto {
   appId: string;
   roleId: string | undefined;
-  appResourceIds: string[];
+  resourceIds: string[];
+  actions?: Record<string, string[]>;
 }
 
 export interface RoleVo {
   id: string;
-  cid: string;
+  tid: string;
   name: string;
-  createTime: string;
-  remark: string;
-  isEnable: boolean;
+  createdAt: string;
+  description: string;
+  enabled: boolean;
 }
 
 export const pageRoleApi = (params: RolePageDto) => {
   return requestClient.post<PageVo<RoleVo>>(
-    '/api/corpSpace/roleMgr/page',
+    '/api/tenantSpace/roleMgr/page',
     params,
   );
 };
 
 export const limitRoleApi = (params: RoleLimitDto) => {
-  return requestClient.post<RoleVo[]>('/api/corpSpace/roleMgr/limit', params);
+  return requestClient.post<RoleVo[]>('/api/tenantSpace/roleMgr/limit', params);
 };
 
 export const getRoleByIdApi = async (id: string) => {
-  return requestClient.post<RoleVo>(`/api/corpSpace/roleMgr/findById?id=${id}`);
+  return requestClient.post<RoleVo>(`/api/tenantSpace/roleMgr/findById?id=${id}`);
 };
 
 // 新增用户
 export const createRoleApi = (params: RoleCreateDto) => {
-  return requestClient.post<RoleVo>('/api/corpSpace/roleMgr/create', params);
+  return requestClient.post<RoleVo>('/api/tenantSpace/roleMgr/create', params);
 };
 
 export const updateRoleApi = (params: RoleUpdateDto) => {
-  return requestClient.post<RoleVo>('/api/corpSpace/roleMgr/update', params);
+  return requestClient.post<RoleVo>('/api/tenantSpace/roleMgr/update', params);
 };
 
 export const deleteRolesApi = (params: { ids: string[] }) => {
-  return requestClient.post('/api/corpSpace/roleMgr/delete', params);
+  return requestClient.post('/api/tenantSpace/roleMgr/delete', params);
 };
 
 export const authRoleApi = (params: RoleAuthDto) => {
-  return requestClient.post<boolean>('/api/corpSpace/roleMgr/auth', params);
+  return requestClient.post<boolean>('/api/tenantSpace/roleMgr/auth', params);
 };

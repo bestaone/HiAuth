@@ -1,8 +1,8 @@
 package cn.hiauth.server.config.web.auth;
 
-import cn.hiauth.server.entity.Employee;
-import cn.hiauth.server.entity.Oauth2RegisteredClient;
 import cn.hiauth.server.entity.User;
+import cn.hiauth.server.entity.Oauth2RegisteredClient;
+import cn.hiauth.server.entity.Account;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Data;
 import org.springframework.security.core.CredentialsContainer;
@@ -15,45 +15,45 @@ import java.util.Collection;
 public class AuthUser implements UserDetails, CredentialsContainer {
 
     private Long appId;
-    private Long cid;
+    private Long tid;
+    private Long accountId;
     private Long userId;
-    private Long empId;
     private String name;
     private String username;
     private String password;
     private String phoneNum;
     private String avatarUrl;
     private Collection<AuthGrantedAuthority> authorities;
-    private Boolean isCorpAdmin;
+    private Boolean isTenantAdmin;
     private Boolean isSysAdmin;
 
     public AuthUser() {
     }
 
-    public AuthUser(final Oauth2RegisteredClient client, final User user, final Employee employee, final Collection<AuthGrantedAuthority> authorities) {
+    public AuthUser(final Oauth2RegisteredClient client, final Account account, final User user, final Collection<AuthGrantedAuthority> authorities) {
         if (client != null) {
             this.appId = client.getAppId();
         }
-        if (employee != null) {
-            this.empId = employee.getId();
-            this.cid = employee.getCid();
-            this.isCorpAdmin = employee.getIsCorpAdmin();
+        if (user != null) {
+            this.userId = user.getId();
+            this.tid = user.getTid();
+            this.isTenantAdmin = user.getIsTenantAdmin();
         }
-        this.userId = user.getId();
-        this.name = user.getName();
-        this.username = user.getUsername();
-        this.password = user.getPwd();
-        this.phoneNum = user.getPhoneNum();
-        this.avatarUrl = user.getAvatarUrl();
-        this.isSysAdmin = user.getIsSysAdmin();
+        this.accountId = account.getId();
+        this.name = account.getName();
+        this.username = account.getUsername();
+        this.password = account.getPwd();
+        this.phoneNum = account.getPhoneNum();
+        this.avatarUrl = account.getAvatarUrl();
+        this.isSysAdmin = account.getIsSysAdmin();
         this.authorities = authorities;
     }
 
-    public AuthUser(Long appId, Long cid, Long userId, Long empId, String name, String username, String password, String phoneNum, String avatarUrl, Boolean isSysAdmin, Collection<AuthGrantedAuthority> authorities, Boolean isCorpAdmin) {
+    public AuthUser(Long appId, Long tid, Long accountId, Long userId, String name, String username, String password, String phoneNum, String avatarUrl, Boolean isSysAdmin, Collection<AuthGrantedAuthority> authorities, Boolean isTenantAdmin) {
         this.appId = appId;
-        this.cid = cid;
+        this.tid = tid;
+        this.accountId = accountId;
         this.userId = userId;
-        this.empId = empId;
         this.name = name;
         this.username = username;
         this.password = password;
@@ -61,7 +61,7 @@ public class AuthUser implements UserDetails, CredentialsContainer {
         this.avatarUrl = avatarUrl;
         this.isSysAdmin = isSysAdmin;
         this.authorities = authorities;
-        this.isCorpAdmin = isCorpAdmin;
+        this.isTenantAdmin = isTenantAdmin;
     }
 
     @Override

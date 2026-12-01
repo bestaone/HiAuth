@@ -36,15 +36,16 @@ HiAuth是一个开源的基于OAuth2.0协议的认证、授权系统，除了标
 │ ├─resource                        资源服务样例
 │ ├─spring-cloud                    spring-cloud微服务集成样例，原生集成
 │ ├─spring-cloud-with-hiauth-client spring-cloud微服务集成样例，使用starter集成
-│ ├─wechat-login                    微信登录样例
+│ └─wechat-login                    微信登录样例
 ├─hiauth-client-starter             hiauth-client SDK
 │ ├─hiauth-client-commons                       基础包
 │ ├─hiauth-client-spring-boot-starter           适用于SpringBoot直接集成
 │ ├─hiauth-client-session-spring-boot-starter   SpringCloud架构中，业务服务中的session管理SDK
 │ ├─hiauth-client-spring-cloud-gateway-starter  SpringCloudGateway中集成认证授权
-├─hiauth-front                      管理端前端项目
+│ └─hiauth-client-resource-spring-boot-starter  Spring Boot 资源服务器集成
+├─hiauth-front                      前端工作区，管理后台位于 apps/web-auth
 ├─hiauth-server                     HiAuth服务端
-├─other                             其他内容，数据库脚本等
+└─other                             数据库初始化脚本等
 ```
 ## 效果图
 - 认证中心登录页
@@ -89,6 +90,12 @@ HiAuth是一个开源的基于OAuth2.0协议的认证、授权系统，除了标
 ```sh
 $ git clone https://github.com/bestaone/HiAuth.git
 ```
+
+### 下载镜像
+```sh
+$ docker pull registry.cn-zhangjiakou.aliyuncs.com/bestaone/hiauth:4.0.0
+```
+
 ### 构建、启动
 ```sh
 # 启动himall实例
@@ -183,14 +190,14 @@ $ curl --location --request POST 'http://auth.hiauth.cn/userinfo' \
 ```shell
 {
     "sub": "corpadmin",
-    "empId": 1,
+    "userId": 1,
     "avatarUrl": "/unpapi/image/2c924149ddfe4bd181959ee9bede10c0.jpeg",
     "appId": 91,
     "name": "企业管理员",
     "phoneNum": "13400000001",
-    "userId": 11,
+    "accountId": 11,
     "authorities": [],
-    "cid": 1,
+    "tid": 1,
     "username": "corpadmin"
 }
 ```

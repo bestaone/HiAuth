@@ -5,12 +5,14 @@
     <!-- 通用查询映射结果 -->
     <resultMap id="BaseResultMap" type="App">
         <result column="id" property="id"/>
-        <result column="cid" property="cid"/>
+        <result column="tid" property="tid"/>
         <result column="name" property="name"/>
         <result column="icon" property="icon"/>
         <result column="home" property="home"/>
-        <result column="create_time" property="createTime"/>
-        <result column="creator" property="creator"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
         <result column="remark" property="remark"/>
         <result column="extend" property="extend"
                 typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
@@ -18,7 +20,7 @@
 
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
-        id, cid, name, icon, home, create_time, creator, remark, extend
+        id, tid, name, icon, home, created_at, created_by, updated_at, updated_by, remark, extend
     </sql>
 
 </mapper>

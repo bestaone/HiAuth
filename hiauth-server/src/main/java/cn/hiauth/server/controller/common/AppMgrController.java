@@ -5,14 +5,14 @@ import cn.hiauth.server.api.dto.app.AppLimitDto;
 import cn.hiauth.server.api.dto.app.AppPageDto;
 import cn.hiauth.server.api.dto.app.AppUpdateDto;
 import cn.hiauth.server.config.rest.ResourceApi;
-import cn.hiauth.server.config.rest.security.MySecurityUser;
 import cn.hiauth.server.entity.App;
 import cn.hiauth.server.service.AppService;
 import cn.webestar.scms.commons.Assert;
 import cn.webestar.scms.commons.R;
 import cn.webestar.scms.commons.SysCode;
-import cn.webestar.scms.commons.api.PageVO;
+import cn.webestar.scms.commons.api.PageVo;
 import cn.webestar.scms.security.SessionContextHolder;
+import cn.webestar.scms.security.SessionPrincipal;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -37,53 +37,53 @@ public class AppMgrController {
     private AppService appService;
 
     @PostMapping("/page")
-    public R<PageVO<App>> page(@RequestBody @Valid AppPageDto dto) {
-        MySecurityUser user = (MySecurityUser) SessionContextHolder.getPrincipal();
-        Assert.notNull(user, SysCode.biz(1), "请先登录");
-        if (!user.getIsSysAdmin()) {
-            dto.setCid(user.getCid());
+    public R<PageVo<App>> page(@RequestBody @Valid AppPageDto dto) {
+        SessionPrincipal account = SessionContextHolder.require();
+        Assert.notNull(account, SysCode.biz(1), "请先登录");
+        if (account.tenantId() != null) {
+            dto.setTid(account.tenantId());
         }
         Page<App> p = new Page<>(dto.getPageNum(), dto.getPageSize(), true);
         LambdaQueryWrapper<App> qw = dto.toQueryWapper();
-        qw.orderByDesc(App::getCreateTime);
+        qw.orderByDesc(App::getCreatedAt);
         IPage<App> page = appService.page(p, qw);
-        return R.success(new PageVO<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords()));
+        return R.ok(new PageVo<>(page.getCurrent(), page.getSize(), page.getTotal(), page.getRecords()));
     }
 
     @PostMapping("/findById")
     public R<App> findById(@RequestParam("id") Long id) {
         App o = appService.getById(id);
-        return R.success(o);
+        return R.ok(o);
     }
 
     @PostMapping("/create")
     public R<App> create(@RequestBody @Valid AppCreateDto dto) {
-        MySecurityUser user = (MySecurityUser) SessionContextHolder.getPrincipal();
-        Assert.notNull(user, SysCode.biz(1), "请先登录");
-        dto.setCid(user.getCid());
-        App o = dto.toDO();
+        SessionPrincipal account = SessionContextHolder.require();
+        Assert.notNull(account, SysCode.biz(1), "请先登录");
+        dto.setTid(account.tenantId());
+        App o = dto.toDo();
         appService.save(o);
-        return R.success(o);
+        return R.ok(o);
     }
 
     @PostMapping("/update")
     public R<App> update(@RequestBody @Valid AppUpdateDto body) {
-        App o = body.toDO();
+        App o = body.toDo();
         appService.updateById(o);
-        return R.success(o);
+        return R.ok(o);
     }
 
     @PostMapping("/delete")
     public R<Boolean> delete(@RequestBody Map<String, Set<Long>> map) {
         Set<Long> ids = map.get("ids");
         boolean b = appService.removeByIds(ids);
-        return R.success(b);
+        return R.ok(b);
     }
 
     @PostMapping("/limitList")
     public R<List<App>> limitList(@RequestBody @Valid AppLimitDto dto) {
         List<App> list = appService.list(dto.toQueryWapper());
-        return R.success(list);
+        return R.ok(list);
     }
 
 }

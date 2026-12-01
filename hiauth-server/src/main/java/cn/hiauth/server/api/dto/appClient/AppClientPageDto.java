@@ -11,7 +11,7 @@ import org.springframework.util.StringUtils;
 public class AppClientPageDto extends PageBody {
 
     @Schema(description = "租户id")
-    private Long cid;
+    private Long tid;
 
     @Schema(description = "关键字")
     private String keyword;
@@ -19,8 +19,8 @@ public class AppClientPageDto extends PageBody {
     @Override
     public LambdaQueryWrapper<Oauth2RegisteredClient> toQueryWapper() {
         LambdaQueryWrapper<Oauth2RegisteredClient> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(Oauth2RegisteredClient::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(Oauth2RegisteredClient::getTid, tid);
         }
         if (StringUtils.hasText(keyword)) {
             queryWrapper.and(wrapper -> wrapper.like(Oauth2RegisteredClient::getClientName, keyword)

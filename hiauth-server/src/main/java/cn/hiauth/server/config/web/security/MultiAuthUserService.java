@@ -5,15 +5,14 @@ import cn.hiauth.server.config.web.auth.AuthGrantedAuthority;
 import cn.hiauth.server.config.web.auth.AuthUser;
 import cn.hiauth.server.entity.*;
 import cn.hiauth.server.mapper.AppMapper;
-import cn.hiauth.server.mapper.EmployeeMapper;
 import cn.hiauth.server.mapper.UserMapper;
-import cn.hiauth.server.service.AppResourceService;
+import cn.hiauth.server.mapper.AccountMapper;
+import cn.hiauth.server.service.ResourceService;
 import cn.hiauth.server.service.Oauth2RegisteredClientService;
 import cn.hiauth.server.service.RoleService;
 import cn.hutool.json.JSONUtil;
 import cn.webestar.scms.commons.Assert;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import jakarta.annotation.Resource;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -26,92 +25,92 @@ import java.util.Set;
 @Service
 public class MultiAuthUserService {
 
-    @Resource
+    @jakarta.annotation.Resource
+    private AccountMapper accountMapper;
+
+    @jakarta.annotation.Resource
     private UserMapper userMapper;
 
-    @Resource
-    private EmployeeMapper employeeMapper;
-
-    @Resource
+    @jakarta.annotation.Resource
     private AppMapper appMapper;
 
-    @Resource
+    @jakarta.annotation.Resource
     private RoleService roleService;
 
-    @Resource
-    private AppResourceService appResourceService;
+    @jakarta.annotation.Resource
+    private ResourceService resourceService;
 
-    @Resource
+    @jakarta.annotation.Resource
     private Oauth2RegisteredClientService oauth2RegisteredClientService;
 
-    @Resource
+    @jakarta.annotation.Resource
     private RestTemplate restTemplate;
 
-    @Resource
+    @jakarta.annotation.Resource
     private WechatProperties wechatProperties;
 
     public AuthUser loadUserByUsername(String clientId, String username) throws UsernameNotFoundException {
-        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getUsername, username);
-        User user = userMapper.selectOne(queryWrapper);
-        Assert.notNull(user, "账号不存在请先注册");
+        LambdaQueryWrapper<Account> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Account::getUsername, username);
+        Account account = accountMapper.selectOne(queryWrapper);
+        Assert.notNull(account, "账号不存在请先注册");
         Oauth2RegisteredClient client = oauth2RegisteredClientService.findByClientId(clientId);
-        return loadAuthUser(client, user);
+        return loadAuthUser(client, account);
     }
 
     public AuthUser loadUserByPhoneNum(String clientId, String phoneNum) {
-        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getPhoneNum, phoneNum);
-        User user = userMapper.selectOne(queryWrapper);
-        Assert.notNull(user, "账号不存在请先注册");
+        LambdaQueryWrapper<Account> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Account::getPhoneNum, phoneNum);
+        Account account = accountMapper.selectOne(queryWrapper);
+        Assert.notNull(account, "账号不存在请先注册");
         Oauth2RegisteredClient client = oauth2RegisteredClientService.findByClientId(clientId);
-        return loadAuthUser(client, user);
+        return loadAuthUser(client, account);
     }
 
-    public AuthUser loadUserByUserId(String registeredClientId, Long userId) {
-        User user = userMapper.selectById(userId);
-        Assert.notNull(user, "账号不存在请先注册");
+    public AuthUser loadUserByAccountId(String registeredClientId, Long accountId) {
+        Account account = accountMapper.selectById(accountId);
+        Assert.notNull(account, "账号不存在请先注册");
         Oauth2RegisteredClient client = oauth2RegisteredClientService.getById(registeredClientId);
         Assert.notNull(client, "用户名或者密码错误");
-        return loadAuthUser(client, user);
+        return loadAuthUser(client, account);
     }
 
-    public AuthUser loadAuthUser(Oauth2RegisteredClient client, User user) {
-        Employee employee = null;
+    public AuthUser loadAuthUser(Oauth2RegisteredClient client, Account account) {
+        User user = null;
         Set<AuthGrantedAuthority> authorities = new HashSet<>();
         if (client != null && client.getAppId() != null) {
             App app = appMapper.selectById(client.getAppId());
-            Boolean corpAdminOnly = null;
-            if (app != null && app.getExtend() != null && app.getExtend().containsKey("corpAdminOnly")) {
-                corpAdminOnly = (Boolean) app.getExtend().get("corpAdminOnly");
+            Boolean tenantAdminOnly = null;
+            if (app != null && app.getExtend() != null && app.getExtend().containsKey("tenantAdminOnly")) {
+                tenantAdminOnly = (Boolean) app.getExtend().get("tenantAdminOnly");
             }
-            employee = employeeMapper.findOneByAppIdAndUserId(client.getAppId(), user.getId(), corpAdminOnly);
-            Assert.notNull(employee, String.format("不是应用“%s”的用户", client.getClientName()));
-            List<Role> roles = roleService.findByEmpId(employee.getId());
+            user = userMapper.findOneByAppIdAndAccountId(client.getAppId(), account.getId(), tenantAdminOnly);
+            Assert.notNull(user, String.format("不是应用“%s”的用户", client.getClientName()));
+            List<Role> roles = roleService.findByUserId(user.getId());
             Set<Long> roleIds = new HashSet<>();
             roles.forEach(i -> roleIds.add(i.getId()));
             if (client.getAppId() != null && !roleIds.isEmpty()) {
-                List<AppResource> resources = appResourceService.findByAppIdAndRoleIds(client.getAppId(), roleIds);
-                resources.forEach(i -> {
-                    AuthGrantedAuthority aga = new AuthGrantedAuthority(i.getCode());
-                    aga.setPage(i.getUrl());
+                List<Resource> resources = resourceService.findByAppIdAndRoleIds(client.getAppId(), roleIds);
+                resources.stream().filter(i -> i.getPermission() != null).forEach(i -> {
+                    AuthGrantedAuthority aga = new AuthGrantedAuthority(i.getPermission());
+                    aga.setPage(i.getPath());
                     aga.setApi(i.getApi());
                     authorities.add(aga);
                 });
             }
         }
-        return new AuthUser(client, user, employee, authorities);
+        return new AuthUser(client, account, user, authorities);
     }
 
     public AuthUser loadUserWeChatCode(String clientId, String code) {
         Map<String, Object> tokenMap = getWechatAccessToken(code);
         String unionId = (String) tokenMap.get("unionid");
-        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getWxUnionid, unionId);
-        User user = userMapper.selectOne(queryWrapper);
-        Assert.notNull(user, "账号未注册");
+        LambdaQueryWrapper<Account> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Account::getWxUnionid, unionId);
+        Account account = accountMapper.selectOne(queryWrapper);
+        Assert.notNull(account, "账号未注册");
         Oauth2RegisteredClient client = oauth2RegisteredClientService.findByClientId(clientId);
-        return loadAuthUser(client, user);
+        return loadAuthUser(client, account);
     }
 
     private Map<String, Object> getWechatAccessToken(String code) {

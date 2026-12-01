@@ -5,9 +5,9 @@ import cn.hiauth.server.config.props.AppProperties;
 import cn.hiauth.server.config.props.WechatProperties;
 import cn.hiauth.server.config.web.security.MultiAppHttpSessionRequestCache;
 import cn.hiauth.server.entity.App;
-import cn.hiauth.server.entity.User;
+import cn.hiauth.server.entity.Account;
 import cn.hiauth.server.mapper.AppMapper;
-import cn.hiauth.server.service.UserService;
+import cn.hiauth.server.service.AccountService;
 import cn.hiauth.server.utils.Constant;
 import cn.hiauth.server.utils.SmsUtils;
 import cn.hutool.captcha.CaptchaUtil;
@@ -22,7 +22,6 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -71,7 +70,7 @@ public class LoginController {
     private RandomGenerator randomGenerator;
 
     @Resource
-    private UserService userService;
+    private AccountService accountService;
 
     @GetMapping(value = {"/login"}, produces = "text/html")
     public String login(@RequestParam(value = OAuth2ParameterNames.CLIENT_ID, required = false) String clientId, HttpServletRequest request, Model model) {
@@ -141,7 +140,7 @@ public class LoginController {
         ICaptcha captcha = CaptchaUtil.createCircleCaptcha(90, 30, randomGenerator, 10);
         cacheUtil.set(Constant.CACHE_KEY_CAPTCHA + ":" + formToken, captcha.getCode(), 60);
         log.debug("生成图形验证码：{}, 有效期:{}妙", captcha.getCode(), timeout);
-        return R.success(captcha.getCode());
+        return R.ok(captcha.getCode());
     }
 
     /**
@@ -177,10 +176,9 @@ public class LoginController {
             }
         }
 
-        LambdaQueryWrapper<User> qw = new LambdaQueryWrapper<>();
-        qw.eq(User::getIsDeleted, false);
-        qw.eq(User::getPhoneNum, telNo);
-        boolean exists = userService.exists(qw);
+        LambdaQueryWrapper<Account> qw = new LambdaQueryWrapper<>();
+        qw.eq(Account::getPhoneNum, telNo);
+        boolean exists = accountService.exists(qw);
         if (!exists) {
             return R.fail(20103, "手机号未注册");
         }
@@ -200,7 +198,7 @@ public class LoginController {
         smsUtils.sendSms(telNo, smsTemplateCode, paramMap);
 
         log.debug("生成短信验证码：{}, 有效期:{}妙", smsCode, timeout);
-        return R.success();
+        return R.ok();
     }
 
     @GetMapping("/unpapi/logoutWithRedirect")

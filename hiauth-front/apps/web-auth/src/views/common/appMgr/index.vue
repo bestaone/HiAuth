@@ -38,7 +38,7 @@ const gridOptions: VxeGridProps<AppVo> = {
     { field: 'icon', title: '图标', slots: { default: 'icon' }, width: 50 },
     { field: 'name', title: '名称' },
     { field: 'remark', title: '备注' },
-    { field: 'createTime', title: '创建时间', formatter: 'formatDateTime' },
+    { field: 'createdAt', title: '创建时间', formatter: 'formatDateTime' },
     {
       field: 'action',
       fixed: 'right',
@@ -118,7 +118,7 @@ async function editDrawer(vo: AppVo) {
 }
 
 async function toConfig(vo: AppVo) {
-  await router.push(`/common/appResourceMgr/list/${vo.id}`);
+  await router.push(`/common/resourceMgr/list/${vo.id}`);
 }
 
 async function delApp(row: AppVo) {

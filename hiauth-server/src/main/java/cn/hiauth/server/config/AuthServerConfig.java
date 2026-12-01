@@ -20,7 +20,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.lob.DefaultLobHandler;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -36,8 +35,8 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.jackson2.OAuth2AuthorizationServerJackson2Module;
 import org.springframework.security.oauth2.server.authorization.oidc.authentication.OidcUserInfoAuthenticationContext;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
@@ -75,7 +74,7 @@ public class AuthServerConfig {
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
-        OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = OAuth2AuthorizationServerConfigurer.authorizationServer();
+        OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = new OAuth2AuthorizationServerConfigurer();
         http
                 .securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
                 .with(authorizationServerConfigurer, (authorizationServer) ->
@@ -106,15 +105,15 @@ public class AuthServerConfig {
                                 new MediaTypeRequestMatcher(MediaType.TEXT_HTML)
                         )
                 )
-                // Accept access tokens for User Info and/or Client Registration
+                // Accept access tokens for Account Info and/or Client Registration
                 // 使用jwt处理接收到的access token
                 .oauth2ResourceServer((resourceServer) -> resourceServer.jwt(Customizer.withDefaults()));
-                //.oauth2ResourceServer((oauth2ResourceServer) -> oauth2ResourceServer
-                //   .jwt(Customizer.withDefaults()) // 使用jwt
-                //   .authenticationEntryPoint(new MyAuthenticationEntryPoint()) // 请求未携带Token处理
-                //   .accessDeniedHandler(new MyAccessDeniedHandler()) // 权限不足处理
-                //   //.authenticationFailureHandler(this::failureHandler) // Token解析失败处理
-                //);
+        //.oauth2ResourceServer((oauth2ResourceServer) -> oauth2ResourceServer
+        //   .jwt(Customizer.withDefaults()) // 使用jwt
+        //   .authenticationEntryPoint(new MyAuthenticationEntryPoint()) // 请求未携带Token处理
+        //   .accessDeniedHandler(new MyAccessDeniedHandler()) // 权限不足处理
+        //   //.authenticationFailureHandler(this::failureHandler) // Token解析失败处理
+        //);
         return http.build();
     }
 
@@ -222,7 +221,7 @@ public class AuthServerConfig {
         ClientSettings clientSettings = ClientSettings.builder()
                 // 是否需要用户授权确认
                 .requireAuthorizationConsent(true)
-                .setting("cid", "1")
+                .setting("tid", "1")
                 .build();
 
         demoClient = RegisteredClient.withId(UUID.randomUUID().toString())

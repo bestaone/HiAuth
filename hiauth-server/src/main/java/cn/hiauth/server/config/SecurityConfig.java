@@ -8,6 +8,8 @@ import cn.hiauth.server.config.web.security.phone.SmsCodeAuthenticationProvider;
 import cn.hiauth.server.config.web.security.wechat.QrCodeAuthenticationFilter;
 import cn.hiauth.server.config.web.security.wechat.QrCodeAuthenticationProvider;
 import cn.hiauth.server.mapper.AppMapper;
+import cn.hiauth.server.service.AccountService;
+import cn.hiauth.server.service.UserService;
 import cn.webestar.scms.cache.CacheUtil;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +35,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -57,6 +59,12 @@ public class SecurityConfig {
 
     @Resource
     private AppMapper appMapper;
+
+    @Resource
+    private AccountService accountService;
+
+    @Resource
+    private UserService userService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -120,7 +128,7 @@ public class SecurityConfig {
      */
     @Bean
     public SavedRequestAwareAuthenticationSuccessHandler authenticationSuccessHandler() {
-        SavedRequestAwareAuthenticationSuccessHandler authenticationSuccessHandler = new CustomAuthenticationSuccessHandler();
+        SavedRequestAwareAuthenticationSuccessHandler authenticationSuccessHandler = new CustomAuthenticationSuccessHandler(accountService, userService);
         authenticationSuccessHandler.setRequestCache(httpSessionRequestCache());
         return authenticationSuccessHandler;
     }
@@ -219,21 +227,22 @@ public class SecurityConfig {
      */
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
+        PathPatternRequestMatcher.Builder builder = PathPatternRequestMatcher.withDefaults();
         return (web) -> web.ignoring().requestMatchers(
-                AntPathRequestMatcher.antMatcher("/api/**"),
-                AntPathRequestMatcher.antMatcher("/unpapi/**"),
-                AntPathRequestMatcher.antMatcher("/auth/code/image"),
-                AntPathRequestMatcher.antMatcher("/auth/code/captcha"),
-                AntPathRequestMatcher.antMatcher("/auth/code/sms"),
-                AntPathRequestMatcher.antMatcher("/actuator/**"),
-                AntPathRequestMatcher.antMatcher("/static/**"),
-                AntPathRequestMatcher.antMatcher("/favicon.ico"),
-                AntPathRequestMatcher.antMatcher("/webjars/**"),
-                AntPathRequestMatcher.antMatcher("/doc.html"),
-                AntPathRequestMatcher.antMatcher("/swagger-resources/**"),
-                AntPathRequestMatcher.antMatcher("/v3/api-docs/**"),
-                AntPathRequestMatcher.antMatcher("/swagger-ui/**"),
-                AntPathRequestMatcher.antMatcher("/docs/**")
+                builder.matcher("/api/**"),
+                builder.matcher("/unpapi/**"),
+                builder.matcher("/auth/code/image"),
+                builder.matcher("/auth/code/captcha"),
+                builder.matcher("/auth/code/sms"),
+                builder.matcher("/actuator/**"),
+                builder.matcher("/static/**"),
+                builder.matcher("/favicon.ico"),
+                builder.matcher("/webjars/**"),
+                builder.matcher("/doc.html"),
+                builder.matcher("/swagger-resources/**"),
+                builder.matcher("/v3/api-docs/**"),
+                builder.matcher("/swagger-ui/**"),
+                builder.matcher("/docs/**")
         );
     }
 

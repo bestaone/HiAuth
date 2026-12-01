@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>cn.hiauth</groupId>
+    <artifactId>example</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>hiauth-server-exp</module>
+        <module>hiauth-client-exp</module>
+        <module>demo</module>
+        <module>himall</module>
+        <module>hiauth-client</module>
+        <module>spring-cloud</module>
+        <module>spring-cloud-with-hiauth-client</module>
+        <module>wechat-login</module>
+        <module>resource</module>
+    </modules>
+
+    <properties>
+        <hiauth-client-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-spring-boot-starter.version>
+        <hiauth-client-session-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-session-spring-boot-starter.version>
+        <hiauth-client-spring-cloud-gateway-starter.version>4.1.0-SNAPSHOT</hiauth-client-spring-cloud-gateway-starter.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>cn.hiauth</groupId>
+                <artifactId>hiauth-client-spring-boot-starter</artifactId>
+                <version>${hiauth-client-spring-boot-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hiauth</groupId>
+                <artifactId>hiauth-client-session-spring-boot-starter</artifactId>
+                <version>${hiauth-client-session-spring-boot-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hiauth</groupId>
+                <artifactId>hiauth-client-spring-cloud-gateway-starter</artifactId>
+                <version>${hiauth-client-spring-cloud-gateway-starter.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

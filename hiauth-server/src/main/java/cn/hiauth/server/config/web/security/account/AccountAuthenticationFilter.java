@@ -8,14 +8,14 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import java.io.IOException;
 
 public class AccountAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
 
     public AccountAuthenticationFilter(String processUrl) {
-        super(new AntPathRequestMatcher(processUrl, HttpMethod.POST.name()));
+        super(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, processUrl));
     }
 
     /**

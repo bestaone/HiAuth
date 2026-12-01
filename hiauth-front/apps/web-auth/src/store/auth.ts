@@ -1,5 +1,7 @@
 import type { Recordable, UserInfo } from '@vben/types';
 
+import type { AuthApi } from '#/api/core/auth';
+
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -18,7 +20,7 @@ import {
   phoneNumLoginApi,
 } from '#/api';
 import { updateContext } from '#/common';
-import { ROLE_CORP_ADMIN } from '#/common/constants';
+import { ROLE_TENANT_ADMIN } from '#/common/constants';
 import { $t } from '#/locales';
 import { useContentStore } from '#/store/content';
 import { encrypt } from '#/utils/rsa';
@@ -47,24 +49,24 @@ export const useAuthStore = defineStore('auth', () => {
       contentStore.encryptType === 'RSA'
         ? encrypt(contentStore.publicKey, params.password)
         : params.password;
-    const { accessToken } = await loginApi({ ...params, password: ePwd });
-    return changeSpace(accessToken, onSuccess);
+    const tokens = await loginApi({ ...params, password: ePwd });
+    return changeSpace(tokens, onSuccess);
   }
 
   async function smsCodeLogin(
     params: Recordable<any>,
     onSuccess?: () => Promise<void> | void,
   ) {
-    const { accessToken } = await phoneNumLoginApi({
+    const tokens = await phoneNumLoginApi({
       requestId: params.phoneNumber,
       phoneNum: params.phoneNumber,
       smsCode: params.code,
     });
-    return changeSpace(accessToken, onSuccess);
+    return changeSpace(tokens, onSuccess);
   }
 
   async function changeSpace(
-    accessToken: string,
+    tokens: AuthApi.LoginResult,
     onSuccess?: () => Promise<void> | void,
   ) {
     // 异步处理用户登录操作并获取 accessToken
@@ -73,8 +75,9 @@ export const useAuthStore = defineStore('auth', () => {
       loginLoading.value = true;
 
       // 如果成功获取到 accessToken
-      if (accessToken) {
-        accessStore.setAccessToken(accessToken);
+      if (tokens.accessToken) {
+        accessStore.setAccessToken(tokens.accessToken);
+        accessStore.setRefreshToken(tokens.refreshToken);
 
         // 获取用户信息并存储到 accessStore 中
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
@@ -87,12 +90,16 @@ export const useAuthStore = defineStore('auth', () => {
         accessStore.setAccessCodes(accessCodes);
 
         const { roles } = userInfo;
-        const isCorpSpace: boolean =
+        const isTenantSpace: boolean =
           roles !== undefined &&
           roles.some((role) => {
-            return ROLE_CORP_ADMIN.includes(role);
+            return ROLE_TENANT_ADMIN.includes(role);
           });
-        updateContext({ app: { showGoAdminSpaceBut: isCorpSpace } });
+        updateContext({
+          app: {
+            showGoAdminSpaceBut: isTenantSpace && fetchUserInfoResult.isSysAdmin,
+          },
+        });
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -128,19 +135,26 @@ export const useAuthStore = defineStore('auth', () => {
     resetAllStores();
     accessStore.setLoginExpired(false);
 
+    // 已经在登录页时不能再带 redirect：此时 currentRoute.fullPath 就是登录页本身，
+    // 再编码一层会得到「登录页?redirect=编码后的登录页」，下一次又在这个基础上再包一层，
+    // 反复登出会让 URL 逐跳变长，且没有上限。
+    // On the login page the current route is the login page itself, so carrying it as
+    // `redirect` would nest one more encoded layer on every repeat.
+    const currentRoute = router.currentRoute.value;
+    const alreadyOnLogin = currentRoute.path === LOGIN_PATH;
+
     // 回登录页带上当前路由地址
     await router.replace({
       path: LOGIN_PATH,
-      query: redirect
-        ? {
-            redirect: encodeURIComponent(router.currentRoute.value.fullPath),
-          }
-        : {},
+      query:
+        redirect && !alreadyOnLogin
+          ? { redirect: encodeURIComponent(currentRoute.fullPath) }
+          : {},
     });
   }
 
   async function fetchUserInfo() {
-    const userInfo: UserInfo = await getUserInfoApi();
+    const userInfo = await getUserInfoApi();
     userStore.setUserInfo(userInfo);
     userInfo.avatar = apiUrl + userInfo.avatar;
     return userInfo;

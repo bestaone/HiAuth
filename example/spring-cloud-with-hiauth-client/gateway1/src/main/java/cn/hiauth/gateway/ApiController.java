@@ -17,7 +17,7 @@ public class ApiController {
     @GetMapping(value = "/api/userinfo")
     public R<UserinfoVo> userinfo() {
         Authentication auth = SessionContextHolder.getContext().getAuth();
-        return R.success(UserinfoVo.toVo(auth));
+        return R.ok(UserinfoVo.toVo(auth));
     }
 
 }

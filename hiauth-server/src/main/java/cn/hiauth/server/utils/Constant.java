@@ -26,6 +26,6 @@ public class Constant {
     /**
      * 默认的用户头像
      */
-    public final static String USER_DEFAULT_AVATAR = "/user/default/avatar.jpeg";
+    public final static String ACCOUNT_DEFAULT_AVATAR = "/user/default/avatar.jpeg";
 
 }

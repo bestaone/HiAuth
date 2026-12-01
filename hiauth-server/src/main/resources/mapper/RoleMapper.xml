@@ -5,20 +5,19 @@
     <!-- 通用查询映射结果 -->
     <resultMap id="BaseResultMap" type="Role">
         <result column="id" property="id"/>
-        <result column="cid" property="cid"/>
+        <result column="tid" property="tid"/>
         <result column="name" property="name"/>
-        <result column="remark" property="remark"/>
-        <result column="creator" property="creator"/>
-        <result column="updater" property="updater"/>
-        <result column="create_time" property="createTime"/>
-        <result column="update_time" property="updateTime"/>
-        <result column="is_enable" property="isEnable"/>
+        <result column="description" property="description"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="enabled" property="enabled"/>
     </resultMap>
 
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
-        id,
-        cid, name, remark, creator, updater, create_time, update_time, is_enable
+        id, tid, name, description, created_by, updated_by, created_at, updated_at, enabled
     </sql>
 
 </mapper>

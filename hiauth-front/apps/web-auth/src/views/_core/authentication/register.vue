@@ -78,7 +78,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: '租户名称',
       },
-      fieldName: 'corpName',
+      fieldName: 'tenantName',
       defaultValue: '',
       label: '租户名称',
       rules: z
@@ -121,7 +121,7 @@ const formSchema = computed((): VbenFormSchema[] => {
         rules(values) {
           const { password } = values;
           return z
-            .string({ required_error: $t('authentication.passwordTip') })
+            .string({ error: $t('authentication.passwordTip') })
             .min(1, { message: $t('authentication.passwordTip') })
             .refine((value) => value === password, {
               message: $t('authentication.confirmPasswordTip'),
@@ -159,8 +159,8 @@ const formSchema = computed((): VbenFormSchema[] => {
 
 async function handleSubmit(value: Recordable<any>) {
   loading.value = true;
-  const { corpName, username, password, phoneNum, smsCode } = value;
-  await registerApi({ corpName, username, password, phoneNum, smsCode });
+  const { tenantName, username, password, phoneNum, smsCode } = value;
+  await registerApi({ tenantName, username, password, phoneNum, smsCode });
   notification.success({
     message: '注册成功',
     description: '账号注册成功，请登录!',

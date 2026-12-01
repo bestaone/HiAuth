@@ -8,13 +8,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 @Data
 public class RoleCreateDto extends CreateBody {
 
-    @Schema(description = "cid")
-    private Long cid;
+    @Schema(description = "tid")
+    private Long tid;
 
     @Schema(description = "名称")
     @NotBlank(message = "不能为空")
@@ -23,21 +21,19 @@ public class RoleCreateDto extends CreateBody {
 
     @Schema(description = "备注")
     @Size(max = 100, message = "长度不能超过100")
-    private String remark;
+    private String description;
 
     @Schema(description = "是否可用")
     @NotNull(message = "不能为NULL")
-    private Boolean isEnable;
+    private Boolean enabled;
 
     @Override
-    public Role toDO() {
+    public Role toDo() {
         Role o = new Role();
-        o.setCid(cid);
+        o.setTid(tid);
         o.setName(name);
-        o.setRemark(remark);
-        o.setIsEnable(isEnable);
-        o.setCreateTime(LocalDateTime.now());
-        o.setUpdateTime(LocalDateTime.now());
+        o.setDescription(description);
+        o.setEnabled(enabled);
         return o;
     }
 

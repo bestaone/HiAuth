@@ -81,7 +81,7 @@
                 const newLeft = startLeft + diffX;
 
                 // 限制滑块移动范围
-                const maxLeft = $sliderTrack.width() - $sliderThumb.width();
+                const maxLeft = $sliderTrack.innerWidth() - $sliderThumb.outerWidth();
                 const boundedLeft = Math.max(0, Math.min(newLeft, maxLeft));
 
                 $sliderThumb.css('left', boundedLeft);
@@ -96,7 +96,7 @@
                 endTime = new Date().getTime();
 
                 // 检查是否拖动到最右边
-                const maxLeft = $sliderTrack.width() - $sliderThumb.width();
+                const maxLeft = $sliderTrack.innerWidth() - $sliderThumb.outerWidth();
                 const currentLeft = parseInt($sliderThumb.css('left')) || 0;
 
                 // 如果拖动到最右边，验证成功
@@ -111,11 +111,6 @@
                         endTime: endTime
                     };
 
-                    // 执行成功回调
-                    if (typeof settings.successCallback === 'function') {
-                        settings.successCallback.call($sliderTrack, data);
-                    }
-
                     // 调用后台接口
                     $.ajax({
                         url: '/auth/code/captcha',
@@ -123,7 +118,7 @@
                         data: JSON.stringify(data),
                         contentType: 'application/json',
                         success: function(response) {
-                            if(response.code === 10000){
+                            if(response.code === 100000){
                                 $sliderThumb.css('left', maxLeft);
                                 $sliderTrack.addClass('success');
                                 $sliderThumb.addClass('success');
@@ -133,7 +128,10 @@
                                 $sliderThumb.html('<img src="../static/img/chevron-success.png" alt="">');
                                 // 设置验证状态为已验证
                                 isVerified = true;
-                                $captchaInput.val(response.data)
+                                $captchaInput.val(response.data);
+                                if (typeof settings.successCallback === 'function') {
+                                    settings.successCallback.call($sliderTrack, data);
+                                }
                             } else {
                                 // 验证失败时重置
                                 reset();

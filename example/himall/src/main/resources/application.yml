@@ -4,18 +4,21 @@ logging.level:
   root: DEBUG
   cn.hiauth: DEBUG
 
+# 本地认证服务与客户端共用 127.0.0.1，Cookie 名称需要区分。
+server.servlet.session.cookie.name: HIAUTH_SESSION
+
 spring.security.oauth2.client:
   provider:
     #认证服务器信息
     hiauth-server:
       # 如果你私有化部署了 HiAuth服务，请将此地址替换为私有部署的认证服务器地址
-      #issuer-uri: http://localhost:8080
+      #issuer-uri: http://127.0.0.1:8080
       issuer-uri: http://auth.hiauth.cn
-      authorizationUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
+      authorization-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
       #令牌获取地址
-      tokenUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
-      userInfoUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
-      jwkSetUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
+      token-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
+      user-info-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
+      jwk-set-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
       #userNameAttribute: name
   registration:
     hiauth-code:

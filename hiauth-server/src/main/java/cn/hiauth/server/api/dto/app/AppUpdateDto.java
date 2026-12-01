@@ -14,9 +14,9 @@ public class AppUpdateDto extends UpdateBody {
     @Schema(description = "id")
     private Long id;
 
-    @TableField("cid")
-    @Schema(description = "创建应用的企业CID")
-    private Long cid;
+    @TableField("tid")
+    @Schema(description = "创建应用的企业TID")
+    private Long tid;
 
     @Schema(description = "图标")
     @Size(max = 200, message = "长度不能超过200")
@@ -42,10 +42,10 @@ public class AppUpdateDto extends UpdateBody {
     }
 
     @Override
-    public App toDO() {
+    public App toDo() {
         App o = new App();
         o.setId(id);
-        o.setCid(cid);
+        o.setTid(tid);
         o.setIcon(icon);
         o.setName(name);
         o.setHome(home);

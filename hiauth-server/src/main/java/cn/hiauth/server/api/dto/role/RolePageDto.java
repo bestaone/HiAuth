@@ -10,11 +10,11 @@ import org.springframework.util.StringUtils;
 @Data
 public class RolePageDto extends PageBody {
 
-    @Schema(description = "cid")
-    private Long cid;
+    @Schema(description = "tid")
+    private Long tid;
 
-    @Schema(description = "depId")
-    private Long depId;
+    @Schema(description = "orgId")
+    private Long orgId;
 
     @Schema(description = "名称")
     private String name;
@@ -22,8 +22,8 @@ public class RolePageDto extends PageBody {
     @Override
     public LambdaQueryWrapper<Role> toQueryWapper() {
         LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(Role::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(Role::getTid, tid);
         }
         if (StringUtils.hasText(name)) {
             queryWrapper.like(Role::getName, name);

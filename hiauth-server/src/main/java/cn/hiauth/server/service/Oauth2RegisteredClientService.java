@@ -13,6 +13,6 @@ public interface Oauth2RegisteredClientService extends IService<Oauth2Registered
 
     Oauth2RegisteredClient findByClientId(String clientId);
 
-    IPage<Oauth2RegisteredClient> pageByCorpId(Page<Oauth2RegisteredClient> page, LambdaQueryWrapper<Oauth2RegisteredClient> queryWapper, Long corpId);
+    IPage<Oauth2RegisteredClient> pageByTenantId(Page<Oauth2RegisteredClient> page, LambdaQueryWrapper<Oauth2RegisteredClient> queryWapper, Long tenantId);
 
 }

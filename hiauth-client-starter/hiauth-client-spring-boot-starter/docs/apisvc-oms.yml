@@ -11,10 +11,10 @@ spring.security.oauth2.client:
   provider:
     hiauth-server:
       issuer-uri: ${AUTH_URI:http://auth-dev.vking.fun:31000}
-      authorizationUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
-      tokenUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
-      userInfoUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
-      jwkSetUri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
+      authorization-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/authorize
+      token-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/token
+      user-info-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/userinfo
+      jwk-set-uri: ${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}/oauth2/jwks
       # userNameAttribute: name
   registration:
     hiauth-code:

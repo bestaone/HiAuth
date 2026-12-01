@@ -22,11 +22,11 @@ public class RoleUpdateDto extends UpdateBody {
 
     @Schema(description = "备注")
     @Size(max = 100, message = "长度不能超过100")
-    private String remark;
+    private String description;
 
     @Schema(description = "是否可用")
     @NotNull(message = "不能为NULL")
-    private Boolean isEnable;
+    private Boolean enabled;
 
     @Override
     public Long getId() {
@@ -34,12 +34,12 @@ public class RoleUpdateDto extends UpdateBody {
     }
 
     @Override
-    public Role toDO() {
+    public Role toDo() {
         Role o = new Role();
         o.setId(id);
         o.setName(name);
-        o.setRemark(remark);
-        o.setIsEnable(isEnable);
+        o.setDescription(description);
+        o.setEnabled(enabled);
         return o;
     }
 

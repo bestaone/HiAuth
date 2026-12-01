@@ -11,7 +11,7 @@ import org.springframework.util.StringUtils;
 public class RoleLimitDto extends LimitBody {
 
     @Schema(description = "租户id")
-    private Long cid;
+    private Long tid;
 
     @Schema(description = "关键字")
     private String keyword;
@@ -19,8 +19,8 @@ public class RoleLimitDto extends LimitBody {
     @Override
     public LambdaQueryWrapper<Role> toQueryWapper() {
         LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(Role::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(Role::getTid, tid);
         }
         if (StringUtils.hasText(keyword)) {
             queryWrapper.and(wrapper -> wrapper.like(Role::getName, keyword));

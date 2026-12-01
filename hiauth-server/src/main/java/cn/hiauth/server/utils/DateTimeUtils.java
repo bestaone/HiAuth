@@ -1,17 +1,15 @@
 package cn.hiauth.server.utils;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class DateTimeUtils {
 
-    private final static DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-    public static String format(LocalDateTime time) {
+    public static String format(OffsetDateTime time) {
         if (time == null) {
             return "";
         }
-        return time.format(FORMATTER);
+        return time.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
 }

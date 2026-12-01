@@ -8,7 +8,8 @@ spring.jackson:
   serialization:
     indent-output: true
 
-spring.security.oauth2.resourceServer:
+spring.security.oauth2.resourceserver:
   jwt:
-    issuerUri: http://auth.hiauth.cn
-    jwkSetUri: ${spring.security.oauth2.resourceServer.jwt.issuerUri}/oauth2/jwks
+    #issuer-uri: http://127.0.0.1:8080
+    issuer-uri: http://auth.hiauth.cn
+    jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/oauth2/jwks

@@ -21,9 +21,9 @@ public class HiAuthClientProperties implements Serializable {
     private String cachePrefix = "hiauth";
 
     /**
-     * 缓存过期时间（秒），默认值：10天
+     * 缓存过期时间（分钟），默认值：10天
      */
-    private Integer cacheExpire = 60 * 60 * 24 * 10;
+    private Integer cacheExpire = 60 * 24 * 10;
 
     /**
      * 是否开启检查权限

@@ -17,4 +17,6 @@
 2、./vben-admin.code-workspace
   - 添加 web-auth
 3、./apps/web-auth/package.json
+  - "jsencrypt": "catalog:"
+4、./pnpm-workspace.yaml
   - "jsencrypt": "^3.3.2"

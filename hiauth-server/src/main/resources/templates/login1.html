@@ -336,7 +336,7 @@
             type: "GET",
             success: function (data) {
                 $(".error-alert").remove();
-                if (data.code !== 10000) {
+                if (data.code !== 100000) {
                     let message = data.message;
                     if(data.code===20102){
                         message = "验证码已失效，请重试！";

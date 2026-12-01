@@ -1,106 +1,121 @@
 package cn.hiauth.server.service;
 
-import cn.hiauth.server.config.rest.security.MySecurityUser;
-import cn.hiauth.server.entity.Corp;
-import cn.hiauth.server.entity.Employee;
+import cn.hiauth.server.entity.Tenant;
 import cn.hiauth.server.entity.User;
-import cn.hiauth.server.mapper.CorpMapper;
-import cn.hiauth.server.mapper.EmployeeMapper;
+import cn.hiauth.server.entity.Account;
+import cn.hiauth.server.mapper.TenantMapper;
 import cn.webestar.scms.commons.Assert;
-import cn.webestar.scms.security.SecurityCorp;
-import cn.webestar.scms.security.SecurityService;
-import cn.webestar.scms.security.SecurityUser;
+import cn.webestar.scms.security.AccountIdentity;
 import cn.webestar.scms.security.SessionContextHolder;
+import cn.webestar.scms.security.SessionPrincipal;
+import cn.webestar.scms.security.TokenPair;
 import cn.webestar.scms.security.api.AccountLoginDto;
 import cn.webestar.scms.security.api.PhoneNumLoginDto;
+import cn.webestar.scms.security.core.AccountLoginEvent;
+import cn.webestar.scms.security.core.SecurityTenant;
+import cn.webestar.scms.security.service.SecurityService;
+import cn.webestar.scms.security.service.SessionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.json.JSONObject;
 import org.springframework.stereotype.Component;
+import org.springframework.context.event.EventListener;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
-@Slf4j
 @Component
+@RequiredArgsConstructor
 public class SimpleSecurityService implements SecurityService {
 
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private EmployeeService employeeService;
-
-    @Autowired
-    private CorpMapper corpMapper;
-
-    @Autowired
-    private EmployeeMapper employeeMapper;
+    private final AccountService accountService;
+    private final UserService userService;
+    private final TenantMapper tenantMapper;
+    private final SessionService sessions;
 
     @Override
-    public MySecurityUser loadSecurityUser(AccountLoginDto dto) {
-        //查找用户
-        User user = userService.getOne(new LambdaQueryWrapper<User>().eq(User::getUsername, dto.getUsername()));
-        return convert(user);
+    public AccountIdentity loadAccount(HttpServletRequest request, AccountLoginDto dto) {
+        Account account = accountService.getOne(new LambdaQueryWrapper<Account>().eq(Account::getUsername, dto.getUsername()));
+        return new AccountIdentity(loginPrincipal(account), account.getPwd());
     }
 
     @Override
-    public SecurityUser loadSecurityUser(PhoneNumLoginDto dto) {
-        User user = userService.getOne(new LambdaQueryWrapper<User>().eq(User::getPhoneNum, dto.getPhoneNum()));
-        return convert(user);
+    public SessionPrincipal loadAccount(HttpServletRequest request, PhoneNumLoginDto dto) {
+        Account account = accountService.getOne(new LambdaQueryWrapper<Account>().eq(Account::getPhoneNum, dto.getPhoneNum()));
+        SessionPrincipal principal = loginPrincipal(account);
+        recordLogin(principal, request.getRemoteAddr());
+        return principal;
+    }
+
+    @EventListener
+    public void onLoginSuccess(AccountLoginEvent.Succeeded event) {
+        recordLogin(event.principal(), event.request().getRemoteAddr());
+    }
+
+    private void recordLogin(SessionPrincipal principal, String ipAddress) {
+        accountService.recordLogin(principal.accountId(), ipAddress);
+        if (principal.userId() != null) {
+            userService.switchTenant(principal.accountId(), principal.tenantId());
+        }
+    }
+
+    private SessionPrincipal loginPrincipal(Account account) {
+        Assert.notNull(account, 30010, "用户名或者密码错误");
+        if (Boolean.TRUE.equals(account.getIsSysAdmin())) {
+            return principal(account, null, null);
+        }
+        User user = userService.lastEnteredTenantAdminByAccountId(account.getId());
+        Assert.notNull(user, 30010, "没有可管理的组织");
+        return principal(account, user.getTid(), user);
+    }
+
+    public List<Tenant> accessibleTenants(Long accountId) {
+        Account account = accountService.getById(accountId);
+        if (Boolean.TRUE.equals(account.getIsSysAdmin())) {
+            return tenantMapper.selectList(new LambdaQueryWrapper<Tenant>().eq(Tenant::getDeleted, false));
+        }
+        return tenantMapper.findByAccountId(accountId);
+    }
+
+    @Override
+    public List<SecurityTenant> loadTenants(Long accountId) {
+        return accessibleTenants(accountId).stream().map(tenant -> new SecurityTenant(tenant.getId(), tenant.getName())).toList();
+    }
+
+    public TokenPair enterTenant(Long tid) {
+        Long accountId = SessionContextHolder.require().accountId();
+        Assert.isTrue(accessibleTenants(accountId).stream().anyMatch(tenant -> tenant.getId().equals(tid)), 100403, "无权进入该租户");
+        User user = userService.getOne(new LambdaQueryWrapper<User>().eq(User::getAccountId, accountId).eq(User::getTid, tid));
+        TokenPair tokens = sessions.createSession(principal(accountService.getById(accountId), tid, user));
+        if (user != null) {
+            userService.switchTenant(accountId, tid);
+        }
+        return tokens;
+    }
+
+    public TokenPair enterAdminSpace() {
+        Account account = accountService.getById(SessionContextHolder.require().accountId());
+        Assert.isTrue(Boolean.TRUE.equals(account.getIsSysAdmin()), 100403, "无权进入系统工作台");
+        return sessions.createSession(principal(account, null, null));
+    }
+
+    private SessionPrincipal principal(Account account, Long tid, User user) {
+        String profile = new JSONObject()
+                .put("isSysAdmin", Boolean.TRUE.equals(account.getIsSysAdmin()))
+                .put("isTenantAdmin", tid != null).toString();
+        return new SessionPrincipal(tid, account.getId(), account.getUsername(),
+                user == null ? null : user.getId(), account.getName(),
+                account.getPhoneNum(), account.getAvatarUrl(), profile);
+    }
+
+    @Override
+    public Boolean switchTenant(Long tid) {
+        throw new IllegalArgumentException("请使用 /api/adminSpace/tenantMgr/switchTenant 获取新 Token");
     }
 
     @Override
     public String sendSmsCode(Integer type, String phoneNum, String smsCode) {
-        log.debug("生成短信验证码:{}, 手机号:{}, 有效期:{}秒", smsCode, phoneNum, 300);
         return smsCode;
-    }
-
-    @Override
-    public List<SecurityCorp> loadUserCorps(Long userId) {
-        List<Corp> corps = corpMapper.findByUserId(userId);
-        Assert.notNull(corps, "未加入任何组织");
-        return corps.stream().map(corp -> new SecurityCorp(corp.getId(), corp.getName())).toList();
-    }
-
-    @Override
-    public Boolean switchCorp(Long id) {
-        SecurityUser securityUser = SessionContextHolder.getContext().getAuth().getPrincipal();
-        // 查询员工
-        LambdaQueryWrapper<Employee> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Employee::getCid, id);
-        queryWrapper.eq(Employee::getUserId, securityUser.getUserId());
-        Employee emp = employeeService.getOne(queryWrapper);
-        Assert.notNull(emp, "切换失败");
-        // 更新session
-        securityUser.setCid(id);
-        securityUser.setEmpId(emp.getId());
-        SessionContextHolder.refresh();
-        // 更新登录时间
-        emp.setLastLoginTime(LocalDateTime.now());
-        employeeService.updateById(emp);
-        return true;
-    }
-
-    private MySecurityUser convert(User user) {
-        Assert.notNull(user, 30010, "用户名或者密码错误");
-        MySecurityUser securityUser = new MySecurityUser();
-        securityUser.setId(user.getId() + "");
-        securityUser.setUserId(user.getId());
-        securityUser.setName(user.getName());
-        securityUser.setUsername(user.getUsername());
-        securityUser.setPassword(user.getPwd());
-        securityUser.setPhoneNum(user.getPhoneNum());
-        securityUser.setAvatar(user.getAvatarUrl());
-        securityUser.setIsSysAdmin(user.getIsSysAdmin());
-        if (user.getIsSysAdmin() == null || !user.getIsSysAdmin()) {
-            Employee emp = employeeService.lastLoginCorpAdminByUserId(user.getId());
-            Assert.notNull(emp, 30010, "用户名或者密码错误");
-            securityUser.setCid(emp.getCid());
-            securityUser.setEmpId(emp.getId());
-            securityUser.setIsCorpAdmin(emp.getIsCorpAdmin());
-        }
-        return securityUser;
     }
 
 }

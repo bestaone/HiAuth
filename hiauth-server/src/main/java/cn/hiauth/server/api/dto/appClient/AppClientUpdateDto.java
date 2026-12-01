@@ -44,7 +44,7 @@ public class AppClientUpdateDto extends UpdateBody {
     }
 
     @Override
-    public Oauth2RegisteredClient toDO() {
+    public Oauth2RegisteredClient toDo() {
         Oauth2RegisteredClient o = new Oauth2RegisteredClient();
         o.setId(id);
         o.setClientId(clientId);

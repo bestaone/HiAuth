@@ -3,9 +3,9 @@ package cn.hiauth.server.config.rest.security;
 import cn.webestar.scms.commons.Assert;
 import cn.webestar.scms.commons.CommonException;
 import cn.webestar.scms.commons.SysCode;
-import cn.webestar.scms.security.Constant;
-import cn.webestar.scms.security.SecurityUser;
+import cn.webestar.scms.security.core.Constant;
 import cn.webestar.scms.security.SessionContextHolder;
+import cn.webestar.scms.security.SessionPrincipal;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -53,14 +53,13 @@ public class ReadonlyFilter implements Filter {
             chain.doFilter(request, response);
             return;
         }
-
-        SecurityUser securityUser = SessionContextHolder.getPrincipal();
-        if (securityUser == null) {
+        SessionPrincipal sp = SessionContextHolder.current();
+        if (sp == null) {
             chain.doFilter(request, response);
             return;
         }
 
-        String username = securityUser.getUsername();
+        String username = sp.username();
         if (username == null) {
             chain.doFilter(request, response);
             return;

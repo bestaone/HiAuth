@@ -1,5 +1,5 @@
 const ROLE_SYS_ADMIN = 'sysAdmin';
-const ROLE_CORP_ADMIN = 'corpAdmin';
+const ROLE_TENANT_ADMIN = 'tenantAdmin';
 
 enum ACTION {
   ADD = 'ADD',
@@ -7,4 +7,4 @@ enum ACTION {
   VIEW = 'VIEW',
 }
 
-export { ACTION, ROLE_CORP_ADMIN, ROLE_SYS_ADMIN };
+export { ACTION, ROLE_TENANT_ADMIN, ROLE_SYS_ADMIN };

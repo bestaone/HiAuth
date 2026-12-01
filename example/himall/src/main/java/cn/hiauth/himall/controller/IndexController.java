@@ -1,6 +1,5 @@
 package cn.hiauth.himall.controller;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +9,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -21,7 +21,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.client.RestTemplate;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.Map;
 
 @Slf4j
@@ -34,7 +34,7 @@ public class IndexController {
     @Value("${spring.security.oauth2.client.provider.hiauth-server.issuer-uri}")
     private String issuerUri;
 
-    @Value("${spring.security.oauth2.client.provider.hiauth-server.userInfoUri}")
+    @Value("${spring.security.oauth2.client.provider.hiauth-server.user-info-uri}")
     private String userInfoUri;
 
     @GetMapping({"/", "/index"})
@@ -43,12 +43,8 @@ public class IndexController {
     }
 
     @GetMapping("/user/logout")
-    public String logout(HttpServletRequest request, HttpServletResponse response) {
-        SecurityContextHolder.clearContext();
-        Cookie cookie = new Cookie("JSESSIONID", null);
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        response.addCookie(cookie);
+    public String logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
         return "redirect:" + issuerUri + "/unpapi/logoutWithRedirect?redirect_uri=http://127.0.0.1:9000";
     }
 
@@ -65,7 +61,7 @@ public class IndexController {
         model.addAttribute("name", res.get("name"));
         model.addAttribute("username", res.get("username"));
         model.addAttribute("tel", res.get("phoneNum"));
-        model.addAttribute("lastLoginTime", LocalDateTime.now());
+        model.addAttribute("pageViewedAt", OffsetDateTime.now());
         request.getSession().setAttribute("isAuth", true);
         return "profile";
     }

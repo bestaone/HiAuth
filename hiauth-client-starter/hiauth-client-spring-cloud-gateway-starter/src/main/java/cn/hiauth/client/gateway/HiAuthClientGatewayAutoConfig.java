@@ -9,10 +9,12 @@ import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
@@ -23,7 +25,9 @@ import org.springframework.web.client.RestTemplate;
  * @author zgs
  */
 @Slf4j
-@Configuration
+@AutoConfiguration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
+@Import({HiAuthClientGatewayController.class, HiAuthClientGatewayRunner.class})
 @EnableConfigurationProperties(HiAuthClientGatewayProperties.class)
 public class HiAuthClientGatewayAutoConfig {
 
@@ -46,7 +50,7 @@ public class HiAuthClientGatewayAutoConfig {
     public RedisTemplate<String, ?> redisTemplate(RedisConnectionFactory factory) {
         log.info("[cache-spring-boot-starter]:Init RedisTemplate");
         ObjectMapper om = new ObjectMapper();
-        // 支持 LocalDate、LocalDateTime的序列号
+        // 支持 Java 时间类型的序列化
         om.disable(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS);
         om.registerModule(new JavaTimeModule());
         om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);

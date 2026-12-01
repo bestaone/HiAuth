@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
+import java.util.List;
 
 public class QrCodeAuthenticationToken extends AbstractAuthenticationToken {
 
@@ -12,7 +13,7 @@ public class QrCodeAuthenticationToken extends AbstractAuthenticationToken {
     private String code;
 
     public QrCodeAuthenticationToken(String code) {
-        super(null);
+        super(List.of());
         this.principal = code;
         this.code = code;
         setAuthenticated(false);

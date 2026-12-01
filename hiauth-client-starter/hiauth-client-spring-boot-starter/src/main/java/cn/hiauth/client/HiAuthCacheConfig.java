@@ -25,7 +25,7 @@ public class HiAuthCacheConfig {
     public RedisTemplate<String, ?> redisTemplate(RedisConnectionFactory factory) {
         log.info("[cache-spring-boot-starter]:Init RedisTemplate");
         ObjectMapper om = new ObjectMapper();
-        // 支持 LocalDate、LocalDateTime的序列号
+        // 支持 Java 时间类型的序列化
         om.disable(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS);
         om.registerModule(new JavaTimeModule());
         om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);

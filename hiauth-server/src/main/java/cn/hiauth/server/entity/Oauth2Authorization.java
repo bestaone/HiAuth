@@ -1,6 +1,6 @@
 package cn.hiauth.server.entity;
 
-import cn.webestar.scms.commons.entity.BasicDO;
+import cn.webestar.scms.commons.entity.BasicDo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = false)
 @TableName(value = "oauth2_authorization", autoResultMap = true)
 @Schema(name = "Oauth2Authorization", description = "oauth2认证")
-public class Oauth2Authorization extends BasicDO<String> {
+public class Oauth2Authorization extends BasicDo<String> {
 
     @TableField("registered_client_id")
     @Schema(description = "")

@@ -9,7 +9,7 @@
 <body>
 <div class="container">
 
-    <header th:with="item=${#strings.arraySplit('corpMgr,myCorpMgr,appMgr,userMgr',',')}">
+    <header th:with="item=${#strings.arraySplit('tenantMgr,myTenantMgr,appMgr,accountMgr',',')}">
         <th:block th:insert="~{common/include :: navbar('profile',${item})}"/>
     </header>
 

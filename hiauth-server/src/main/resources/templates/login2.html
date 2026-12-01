@@ -531,7 +531,7 @@
             type: "GET",
             success: function (data) {
                 $(".error-alert").remove();
-                if (data.code !== 10000) {
+                if (data.code !== 100000) {
                     $("body").prepend(`
                             <div class="error-alert" onclick="this.remove()">
                                 ${data.message}

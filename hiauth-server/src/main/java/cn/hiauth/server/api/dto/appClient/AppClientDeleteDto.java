@@ -9,7 +9,7 @@ public class AppClientDeleteDto {
 
     @Schema(description = "租户")
     @NotNull(message = "不能为NULL")
-    private Long corpId;
+    private Long tenantId;
 
     @Schema(description = "应用")
     @NotNull(message = "不能为NULL")

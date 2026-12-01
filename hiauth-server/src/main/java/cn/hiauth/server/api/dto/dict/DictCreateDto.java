@@ -7,13 +7,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 @Data
 public class DictCreateDto extends CreateBody {
 
-    @Schema(description = "cid")
-    private Long cid;
+    @Schema(description = "tid")
+    private Long tid;
 
     @Schema(description = "排序")
     private Integer sort;
@@ -23,9 +21,8 @@ public class DictCreateDto extends CreateBody {
     @Schema(description = "编码")
     private String code;
 
-    @Size(min = 2, max = 50, message = "长度必须在2到50个字符之间")
-    @Schema(description = "父编码")
-    private String pcode;
+    @Schema(description = "父节点ID")
+    private Long pid;
 
     @NotBlank(message = "不能为空")
     @Size(min = 2, max = 20, message = "长度必须在2到20个字符之间")
@@ -38,16 +35,15 @@ public class DictCreateDto extends CreateBody {
     private String value;
 
     @Override
-    public Dict toDO() {
+    public Dict toDo() {
         Dict o = new Dict();
         o.setSort(sort);
         o.setCode(code);
-        o.setPCode(pcode);
+        o.setPid(pid == null ? 0L : pid);
         o.setName(name);
         o.setValue(value);
-        o.setIsEnable(true);
+        o.setEnabled(true);
         o.setHasChild(false);
-        o.setCreateTime(LocalDateTime.now());
         return o;
     }
 

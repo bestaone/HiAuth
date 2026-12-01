@@ -3,7 +3,7 @@ package cn.hiauth.client;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,7 +18,7 @@ public class SessionContext implements Serializable {
     private Integer cacheExpire;
     private String accessToken;
     private String refreshToken;
-    private LocalDateTime expire;
+    private OffsetDateTime expire;
     private Authentication auth;
     private HiAuthToken token;
     private Map<String, String> extend = new HashMap<>();

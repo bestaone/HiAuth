@@ -6,8 +6,8 @@ import { BasicLayout } from '#/layouts';
 const routes: RouteRecordRaw[] = [
   {
     component: BasicLayout,
-    name: 'corpMgr',
-    path: '/adminSpace/corpMgr',
+    name: 'tenantMgr',
+    path: '/adminSpace/tenantMgr',
     meta: {
       title: '租户管理',
       icon: 'ant-design:solution-outlined',
@@ -17,22 +17,22 @@ const routes: RouteRecordRaw[] = [
     },
     children: [
       {
-        name: 'corpList',
-        path: '/adminSpace/corpMgr/list',
+        name: 'tenantList',
+        path: '/adminSpace/tenantMgr/list',
         meta: {
           title: '租户列表',
           icon: 'ant-design:bars-outlined',
         },
-        component: () => import('#/views/adminSpace/corpMgr/index.vue'),
+        component: () => import('#/views/adminSpace/tenantMgr/index.vue'),
       },
     ],
   },
   {
     component: BasicLayout,
-    name: 'userMgr',
-    path: '/adminSpace/userMgr',
+    name: 'accountMgr',
+    path: '/adminSpace/accountMgr',
     meta: {
-      title: '用户管理',
+      title: '账号管理',
       icon: 'ant-design:user-outlined',
       keepAlive: true,
       order: 1000,
@@ -40,13 +40,13 @@ const routes: RouteRecordRaw[] = [
     },
     children: [
       {
-        name: 'userList',
-        path: '/adminSpace/userMgr/list',
+        name: 'accountList',
+        path: '/adminSpace/accountMgr/list',
         meta: {
-          title: '用户列表',
+          title: '账号列表',
           icon: 'ant-design:bars-outlined',
         },
-        component: () => import('#/views/adminSpace/userMgr/index.vue'),
+        component: () => import('#/views/adminSpace/accountMgr/index.vue'),
       },
     ],
   },

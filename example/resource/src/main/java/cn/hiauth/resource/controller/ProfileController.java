@@ -13,7 +13,7 @@ public class ProfileController {
 
     @GetMapping("/info")
     public R<String> info() {
-        return R.success("profile:superman");
+        return R.ok("profile:superman");
     }
 
 }

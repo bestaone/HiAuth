@@ -7,8 +7,26 @@
 
     <groupId>cn.hiauth</groupId>
     <artifactId>hiauth-client-starter</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>4.0.0</version>
     <packaging>pom</packaging>
+
+    <properties>
+        <hiauth-client-commons.version>4.1.0-SNAPSHOT</hiauth-client-commons.version>
+        <hiauth-client-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-spring-boot-starter.version>
+        <hiauth-client-session-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-session-spring-boot-starter.version>
+        <hiauth-client-spring-cloud-gateway-starter.version>4.1.0-SNAPSHOT</hiauth-client-spring-cloud-gateway-starter.version>
+        <hiauth-client-resource-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-resource-spring-boot-starter.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>cn.hiauth</groupId>
+                <artifactId>hiauth-client-commons</artifactId>
+                <version>${hiauth-client-commons.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <modules>
         <module>hiauth-client-commons</module>

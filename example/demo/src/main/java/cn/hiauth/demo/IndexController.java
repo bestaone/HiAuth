@@ -22,7 +22,7 @@ public class IndexController {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    @Value("${spring.security.oauth2.client.provider.hiauth-server.userInfoUri}")
+    @Value("${spring.security.oauth2.client.provider.hiauth-server.user-info-uri}")
     private String userInfoUri;
 
     @GetMapping("/")

@@ -11,7 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Slf4j
 @Controller
@@ -37,7 +37,7 @@ public class IndexController {
         model.addAttribute("name", auth.getName());
         model.addAttribute("username", auth.getUsername());
         model.addAttribute("tel", auth.getPhoneNum());
-        model.addAttribute("lastLoginTime", LocalDateTime.now());
+        model.addAttribute("pageViewedAt", OffsetDateTime.now());
         request.getSession().setAttribute("isAuth", true);
         return "profile";
     }

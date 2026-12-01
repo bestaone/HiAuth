@@ -43,14 +43,14 @@ public class CustomOidcUserInfoMapper implements Function<OidcUserInfoAuthentica
     private static final List<String> PROFILE_CLAIMS = Arrays.asList(
             StandardClaimNames.NAME,
             CustomAuthUserAttrs.APP_ID,
-            CustomAuthUserAttrs.CID,
+            CustomAuthUserAttrs.TID,
+            CustomAuthUserAttrs.ACCOUNT_ID,
             CustomAuthUserAttrs.USER_ID,
-            CustomAuthUserAttrs.EMP_ID,
             CustomAuthUserAttrs.NAME,
             CustomAuthUserAttrs.USERNAME,
             CustomAuthUserAttrs.PHONE_NUM,
             CustomAuthUserAttrs.AVATAR_URL,
-            CustomAuthUserAttrs.IS_CORP_ADMIN,
+            CustomAuthUserAttrs.IS_TENANT_ADMIN,
             CustomAuthUserAttrs.AUTHORITIES
     );
 
@@ -94,24 +94,24 @@ public class CustomOidcUserInfoMapper implements Function<OidcUserInfoAuthentica
         Authentication authentication = authorization.getAttribute(Principal.class.getName());
         assert authentication != null;
         AuthUser authUser = (AuthUser) authentication.getPrincipal();
-        Long userId = authUser.getUserId();
+        Long accountId = authUser.getAccountId();
         // 获取最新状态的用户
         OAuth2AccessToken oat = authenticationContext.getAccessToken();
         String clientId = authorization.getRegisteredClientId();
-        AuthUser freshAuthUser = multiAuthUserService.loadUserByUserId(clientId, userId);
+        AuthUser freshAuthUser = multiAuthUserService.loadUserByAccountId(clientId, accountId);
         cacheUtil.set("userinfo:" + oat.getTokenValue(), freshAuthUser, EXPIRE);
         // 构建用户信息
         Map<String, Object> claims = new HashMap<>(10);
         claims.put(StandardClaimNames.SUB, freshAuthUser.getUsername());
         claims.put(CustomAuthUserAttrs.APP_ID, freshAuthUser.getAppId());
-        claims.put(CustomAuthUserAttrs.CID, freshAuthUser.getCid());
+        claims.put(CustomAuthUserAttrs.TID, freshAuthUser.getTid());
+        claims.put(CustomAuthUserAttrs.ACCOUNT_ID, freshAuthUser.getAccountId());
         claims.put(CustomAuthUserAttrs.USER_ID, freshAuthUser.getUserId());
-        claims.put(CustomAuthUserAttrs.EMP_ID, freshAuthUser.getEmpId());
         claims.put(CustomAuthUserAttrs.NAME, freshAuthUser.getName());
         claims.put(CustomAuthUserAttrs.USERNAME, freshAuthUser.getUsername());
         claims.put(CustomAuthUserAttrs.PHONE_NUM, freshAuthUser.getPhoneNum());
         claims.put(CustomAuthUserAttrs.AVATAR_URL, freshAuthUser.getAvatarUrl());
-        claims.put(CustomAuthUserAttrs.IS_CORP_ADMIN, freshAuthUser.getIsCorpAdmin());
+        claims.put(CustomAuthUserAttrs.IS_TENANT_ADMIN, freshAuthUser.getIsTenantAdmin());
         if (freshAuthUser.getAuthorities() != null) {
             Set<Map<String, String>> authorities = new HashSet<>();
             freshAuthUser.getAuthorities().forEach(i -> {

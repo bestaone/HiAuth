@@ -7,64 +7,54 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.util.StringUtils;
 
+import java.util.Set;
+
 @Data
 public class UserPageDto extends PageBody {
+
+    @Schema(description = "租户ID")
+    private Long tid;
+
+    @Schema(description = "部门id")
+    private Set<Long> orgIds;
 
     @Schema(description = "关键字")
     private String keyword;
 
-    @Schema(description = "名称")
+    @Schema(description = "租户用户号")
+    private String no;
+
+    @Schema(description = "姓名")
     private String name;
 
-    @Schema(description = "用户名")
-    private String username;
+    @Schema(description = "邮箱")
+    private String email;
 
-    @Schema(description = "手机号码")
-    private String phoneNum;
-
-    @Schema(description = "性别，0：未知，1：男，2：女")
-    private Integer gender;
-
-    @Schema(description = "状态，0：禁用，1：启用")
-    private Integer status;
-
-    @Schema(description = "注册时间")
-    private String[] regtime;
-
-    @Schema(description = "是否为系统管理员")
-    private Boolean isSysAdmin;
+    @Schema(description = "是否为租户管理员")
+    private Boolean isTenantAdmin;
 
     @Override
     public LambdaQueryWrapper<User> toQueryWapper() {
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getIsDeleted, false);
+        if (tid != null) {
+            queryWrapper.eq(User::getTid, tid);
+        }
         if (StringUtils.hasText(keyword)) {
-            queryWrapper.and(wrapper -> wrapper.like(User::getName, keyword)
-                    .or().like(User::getUsername, keyword)
-                    .or().like(User::getPhoneNum, keyword)
-            );
+            queryWrapper.and(wrapper -> wrapper.like(User::getNo, keyword)
+                    .or().like(User::getName, keyword)
+                    .or().like(User::getEmail, keyword));
+        }
+        if (StringUtils.hasText(no)) {
+            queryWrapper.like(User::getNo, no);
         }
         if (StringUtils.hasText(name)) {
             queryWrapper.like(User::getName, name);
         }
-        if (StringUtils.hasText(username)) {
-            queryWrapper.like(User::getUsername, username);
+        if (StringUtils.hasText(email)) {
+            queryWrapper.like(User::getEmail, email);
         }
-        if (StringUtils.hasText(phoneNum)) {
-            queryWrapper.like(User::getPhoneNum, phoneNum);
-        }
-        if (gender != null) {
-            queryWrapper.eq(User::getGender, gender);
-        }
-        if (status != null) {
-            queryWrapper.eq(User::getStatus, status);
-        }
-        if (isSysAdmin != null) {
-            queryWrapper.eq(User::getIsSysAdmin, isSysAdmin);
-        }
-        if (regtime != null && regtime.length >= 2) {
-            queryWrapper.ge(User::getRegtime, regtime[0]);
-            queryWrapper.le(User::getRegtime, regtime[1]);
+        if (isTenantAdmin != null) {
+            queryWrapper.eq(User::getIsTenantAdmin, isTenantAdmin);
         }
         return queryWrapper;
     }

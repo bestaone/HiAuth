@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
+import java.util.List;
 
 public class SmsCodeAuthenticationToken extends AbstractAuthenticationToken {
 
@@ -12,7 +13,7 @@ public class SmsCodeAuthenticationToken extends AbstractAuthenticationToken {
     private String code;
 
     public SmsCodeAuthenticationToken(String mobile, String code) {
-        super(null);
+        super(List.of());
         this.principal = mobile;
         this.code = code;
         setAuthenticated(false);

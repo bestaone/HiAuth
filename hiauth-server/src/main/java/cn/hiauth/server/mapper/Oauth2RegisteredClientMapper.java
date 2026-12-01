@@ -23,12 +23,12 @@ public interface Oauth2RegisteredClientMapper extends BaseMapper<Oauth2Registere
             <script>
             SELECT DISTINCT * FROM (
                 SELECT * FROM oauth2_registered_client O
-                LEFT JOIN t_corp_app AS O1 ON O1.app_id = O.app_id
-                WHERE O1.corp_id = #{corpId}
+                LEFT JOIN t_tenant_app AS O1 ON O1.app_id = O.app_id
+                WHERE O1.tid = #{tenantId}
                 ORDER BY O.id DESC
             ) AS Q ${ew.customSqlSegment}
             </script>
             """)
-    IPage<Oauth2RegisteredClient> pageByCorpId(@Param("page") IPage<Oauth2RegisteredClient> page, @Param("ew") Wrapper<Oauth2RegisteredClient> queryWrapper, @Param("corpId") Long corpId);
+    IPage<Oauth2RegisteredClient> pageByTenantId(@Param("page") IPage<Oauth2RegisteredClient> page, @Param("ew") Wrapper<Oauth2RegisteredClient> queryWrapper, @Param("tenantId") Long tenantId);
 
 }

@@ -13,7 +13,7 @@ public class UserController {
 
     @GetMapping("/info")
     public R<String> info() {
-        return R.success("user:zhangsan");
+        return R.ok("user:zhangsan");
     }
 
 }

@@ -57,10 +57,10 @@ public class AuthFilter implements Filter {
 
     private void doIt(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws Exception {
 
-//        String cid = request.getHeader("_CID_");
-//        if(StringUtils.hasText(cid)){
+//        String tid = request.getHeader("_CID_");
+//        if(StringUtils.hasText(tid)){
 //            RequestContext context = new RequestContext();
-//            context.setCid(Long.parseLong(cid));
+//            context.setTid(Long.parseLong(tid));
 //            ApiRequestContextHolder.setContext(context);
 //        } else {
 //            ApiRequestContextHolder.setContext(null);

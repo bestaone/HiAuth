@@ -1,3 +1,5 @@
+import { useAccessStore } from '@vben/stores';
+
 import { baseRequestClient, requestClient } from '#/api/request';
 
 export namespace AuthApi {
@@ -22,16 +24,14 @@ export namespace AuthApi {
   /** 登录接口返回值 */
   export interface LoginResult {
     accessToken: string;
-  }
-
-  export interface RefreshTokenResult {
-    data: string;
-    status: number;
+    refreshToken: string;
+    accessTokenExpiresAt: number;
+    refreshTokenExpiresAt: number;
   }
 }
 
 export interface RegisterDto {
-  corpName: string;
+  tenantName: string;
   username: string;
   password: string;
   phoneNum: string;
@@ -60,18 +60,14 @@ export async function getSmsCodeApi(data: AuthApi.SmsCodeDto) {
  * 刷新accessToken
  */
 export async function refreshTokenApi() {
-  return baseRequestClient.post<AuthApi.RefreshTokenResult>('/auth/refresh', {
-    withCredentials: true,
-  });
+  const response = await baseRequestClient.post<{
+    data: { data: AuthApi.LoginResult };
+  }>('/unpapi/token/refresh', { refreshToken: useAccessStore().refreshToken });
+  return response.data.data;
 }
 
-/**
- * 退出登录
- */
 export async function logoutApi() {
-  return baseRequestClient.get('/api/logout', {
-    withCredentials: true,
-  });
+  return requestClient.post('/api/logout');
 }
 
 /**

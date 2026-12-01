@@ -11,27 +11,27 @@ import org.springframework.util.StringUtils;
 public class DictLimitDto extends LimitBody {
 
     @Schema(description = "租户id")
-    private Long cid;
+    private Long tid;
 
     @Schema(description = "关键字")
     private String keyword;
 
-    @Schema(description = "pCode")
-    private String pcode;
+    @Schema(description = "pid")
+    private Long pid;
 
     @Override
     public LambdaQueryWrapper<Dict> toQueryWapper() {
         LambdaQueryWrapper<Dict> queryWrapper = new LambdaQueryWrapper<>();
-        if (cid != null) {
-            queryWrapper.eq(Dict::getCid, cid);
+        if (tid != null) {
+            queryWrapper.eq(Dict::getTid, tid);
         }
         if (StringUtils.hasText(keyword)) {
             queryWrapper.and(wrapper -> wrapper.like(Dict::getName, keyword)
                     .or().like(Dict::getCode, keyword)
             );
         }
-        if (StringUtils.hasText(pcode)) {
-            queryWrapper.eq(Dict::getPCode, pcode);
+        if (pid != null) {
+            queryWrapper.eq(Dict::getPid, pid);
         }
         return queryWrapper;
     }

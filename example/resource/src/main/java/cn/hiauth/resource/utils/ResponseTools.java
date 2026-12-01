@@ -2,18 +2,16 @@ package cn.hiauth.resource.utils;
 
 import cn.webestar.scms.commons.R;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
 public class ResponseTools {
 
-    private static final ObjectMapper om = new ObjectMapper();
-
-    static {
-        om.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-    }
+    private static final JsonMapper om = JsonMapper.builder()
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
+            .build();
 
     public static void write(HttpServletResponse response, R<?> r) throws IOException {
         // 设置响应头

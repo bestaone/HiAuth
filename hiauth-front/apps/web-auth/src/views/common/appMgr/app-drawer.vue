@@ -68,7 +68,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Drawer, drawerApi] = useVbenDrawer({
+const [Drawer, drawerApi] = useVbenDrawer<Record<string, any>>({
   onCancel() {
     drawerApi.close();
   },
@@ -78,8 +78,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
       formApi.resetForm();
-      const { action, app, callback } =
-        drawerApi.getData<Record<string, any>>();
+      const data = drawerApi.getData();
+      if (!data) return;
+      const { action, app, callback } = data;
       const disabled = action === ACTION.VIEW;
       formApi.setState({ commonConfig: { disabled } });
       drawerApi.setState({ showConfirmButton: !disabled });
@@ -127,7 +128,7 @@ const customRequest = async (options: any) => {
 <template>
   <Drawer>
     <Form>
-      <template #icon="{ value, disabled }">
+      <template #icon="{ modelValue, disabled }">
         <Upload
           :before-upload="beforeUpload"
           :custom-request="customRequest"
@@ -138,7 +139,7 @@ const customRequest = async (options: any) => {
         >
           <Image
             :preview="disabled ?? false"
-            :src="apiUrl + value"
+            :src="apiUrl + modelValue"
             style="width: 80px; height: 80px"
           />
         </Upload>

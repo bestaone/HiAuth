@@ -4,3 +4,11 @@ spring.jackson:
   default-property-inclusion: NON_NULL
   serialization:
     indent-output: true
+
+# 本机 Nginx 会覆盖 X-Real-IP，Tomcat 只从该代理读取客户端 IP。
+server:
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: X-Real-IP
+      internal-proxies: '127[.]0[.]0[.]1'

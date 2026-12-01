@@ -10,13 +10,13 @@ public interface SecurityService {
     SecurityUser loadSecurityUser(Authentication auth);
 
     /**
-     * 根据用户ID查询所属租户列表，按照最近登录时间排序
+     * 根据账号ID查询所属租户列表，按照最近登录时间排序
      */
-    List<SecurityCorp> loadUserCorps(Long userId);
+    List<SecurityTenant> loadTenants(Long accountId);
 
     /**
      * 切换租户
      */
-    Boolean switchCorp(Long id);
+    Boolean switchTenant(Long tid);
 
 }

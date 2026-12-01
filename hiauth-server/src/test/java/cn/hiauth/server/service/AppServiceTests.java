@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,8 +43,8 @@ class AppServiceTests {
         App o = new App();
         o.setName(txt);
         o.setIcon(txt);
-        o.setCreateTime(LocalDateTime.now());
-        o.setCreator(1L);
+        o.setCreatedAt(OffsetDateTime.now());
+        o.setCreatedBy(10001L);
         o.setRemark(txt);
         o.setExtend(map);
         service.save(o);

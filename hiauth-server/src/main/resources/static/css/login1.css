@@ -532,7 +532,3 @@ input.invalid + .error-message {
     --disabled-submit-bg: rgba(181, 199, 255, 1);
     --disabled-color: rgba(255, 255, 255, 1);
 }
-
-
-
- 

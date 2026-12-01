@@ -18,14 +18,14 @@ public interface RoleMapper extends BaseMapper<Role> {
     @Select("""
                 SELECT O.*
                 FROM t_role AS O
-                LEFT JOIN t_emp_role AS O1 ON O1.role_id = O.id
-                WHERE O1.emp_id = #{empId}
+                LEFT JOIN t_user_role AS O1 ON O1.role_id = O.id
+                WHERE O1.user_id = #{userId}
             """)
-    List<Role> findByEmpId(@Param("empId") Long empId);
+    List<Role> findByUserId(@Param("userId") Long userId);
 
     @Delete("""
                 <script>
-                DELETE FROM t_emp_role WHERE emp_id=#{empId}
+                DELETE FROM t_user_role WHERE user_id=#{userId}
                     <if test="roleIds!=null and roleIds.size() > 0">
                         AND role_id NOT IN 
                         <foreach collection="roleIds" item="roleId" index="index" open="(" separator="," close=")">
@@ -34,17 +34,17 @@ public interface RoleMapper extends BaseMapper<Role> {
                     </if>
                 </script>
             """)
-    void removeEmpRole(@Param("empId") Long empId, @Param("roleIds") Set<Long> roleIds);
+    void removeUserRole(@Param("userId") Long userId, @Param("roleIds") Set<Long> roleIds);
 
     @Insert("""
                 <script>
-                INSERT INTO t_emp_role (id, cid, role_id, emp_id) VALUES
-                <foreach collection="empRoles" item="o" index="index" separator=",">
-                    (#{o.id}, #{o.cid},#{o.roleId},#{o.empId})
+                INSERT INTO t_user_role (id, role_id, user_id) VALUES
+                <foreach collection="userRoles" item="o" index="index" separator=",">
+                    (#{o.id}, #{o.roleId}, #{o.userId})
                 </foreach>
-                ON CONFLICT (role_id, emp_id) DO NOTHING
+                ON CONFLICT (role_id, user_id) DO NOTHING
                 </script>
             """)
-    void createEmpRole(@Param("empRoles") List<Map<String, Object>> empRoles);
+    void createUserRole(@Param("userRoles") List<Map<String, Object>> userRoles);
 
 }

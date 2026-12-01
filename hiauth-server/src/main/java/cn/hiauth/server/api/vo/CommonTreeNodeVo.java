@@ -1,7 +1,7 @@
 package cn.hiauth.server.api.vo;
 
-import cn.hiauth.server.entity.AppResource;
-import cn.hiauth.server.entity.Department;
+import cn.hiauth.server.entity.Resource;
+import cn.hiauth.server.entity.Org;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -15,14 +15,14 @@ public class CommonTreeNodeVo {
     private List<CommonTreeNodeVo> children = new ArrayList<>();
     ;
 
-    public static CommonTreeNodeVo convertToVo(AppResource o) {
+    public static CommonTreeNodeVo convertToVo(Resource o) {
         CommonTreeNodeVo vo = new CommonTreeNodeVo();
         vo.setId(o.getId());
         vo.setName(o.getName());
         return vo;
     }
 
-    public static CommonTreeNodeVo convertToVo(Department o) {
+    public static CommonTreeNodeVo convertToVo(Org o) {
         CommonTreeNodeVo vo = new CommonTreeNodeVo();
         vo.setId(o.getId());
         vo.setName(o.getName());

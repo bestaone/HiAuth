@@ -18,7 +18,7 @@ spec:
       containers:
         - name: ingress
           image: $IMAGE_NAME
-          imagePullPolicy: 'Always'
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
             - containerPort: 443
@@ -36,16 +36,15 @@ spec:
             postStart:
               exec:
                 command:
-                  [
-                    '/bin/sh',
-                    '-c',
-                    'cp -rf /etc/nginx/..data/nginx.conf /usr/local/nginx/conf/ && /usr/local/nginx/sbin/nginx -s reload',
-                  ]
+                  - /bin/sh
+                  - -c
+                  - 'cp -rf /etc/nginx/..data/nginx.conf /usr/local/nginx/conf/ && /usr/local/nginx/sbin/nginx -s reload'
+
             preStop:
               exec:
                 command:
                   - sh
-                  - '-c'
+                  - -c
                   - sleep 5 && kill -SIGQUIT 1
       volumes:
         - name: nginx-config

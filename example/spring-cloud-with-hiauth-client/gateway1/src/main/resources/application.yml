@@ -6,10 +6,13 @@ logging.level.root: INFO
 spring.main.web-application-type: reactive
 
 # Nacos注册中心配置
-spring.cloud.nacos.discovery.server-addr: 192.168.1.250:8848
+spring.cloud.nacos.discovery:
+  server-addr: 192.168.88.189:8848
+  username: nacos
+  password: nacos
 
 # 网关路由配置
-spring.cloud.gateway.routes:
+spring.cloud.gateway.server.webflux.routes:
   - id: ordersvc
     uri: lb://ordersvc/
     predicates:
@@ -19,10 +22,11 @@ spring.cloud.gateway.routes:
 
 # HiAuth客户端配置
 hiauth.client.gateway:
-  issuerUri: http://auth.hiauth.cn
-  authorizationUri: ${hiauth.client.gateway.issuerUri}/oauth2/authorize
-  tokenUri: ${hiauth.client.gateway.issuerUri}/oauth2/token
-  userInfoUri: ${hiauth.client.gateway.issuerUri}/userinfo
+  #issuer-uri: http://127.0.0.1:8080
+  issuer-uri: http://auth.hiauth.cn
+  authorization-uri: ${hiauth.client.gateway.issuer-uri}/oauth2/authorize
+  token-uri: ${hiauth.client.gateway.issuer-uri}/oauth2/token
+  user-info-uri: ${hiauth.client.gateway.issuer-uri}/userinfo
   clients:
     himall:
       clientId: himall
@@ -32,15 +36,15 @@ hiauth.client.gateway:
       # 登录成功后会将accessToken通过这个地址返回给前端
       authSuccessRedirectUri: http://127.0.0.1:9000/ordersvc/api/info
       cachePrefix: himall
-      cacheExpire: 2592000
+      cacheExpire: 43200
       checkPermission: false
 
 # Redis配置
 spring.data.redis:
-  host: 192.168.3.143
-  port: 26379
+  host: 192.168.88.189
+  port: 6379
   database: 5
   username:
-  password: Vking1357!
+  password: abc123
   timeout: 10000
   connect-timeout: 10000

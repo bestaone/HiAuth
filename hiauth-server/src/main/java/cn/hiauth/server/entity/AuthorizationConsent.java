@@ -1,5 +1,6 @@
 package cn.hiauth.server.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -14,9 +15,13 @@ import lombok.experimental.Accessors;
 public class AuthorizationConsent {
 
     private String registeredClientId;
-    private String clientName;
+
     private String principalName;
+
     private String authorities;
+
+    @TableField(exist = false)
+    private String clientName;
 
 }
 

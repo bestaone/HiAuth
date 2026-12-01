@@ -4,9 +4,10 @@ import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.JWTPayload;
 import cn.hutool.jwt.JWTUtil;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class JwtUtils {
 
@@ -25,11 +26,12 @@ public class JwtUtils {
 
         Map<String, Object> payload = new HashMap<>(2);
         payload.put(SUB_KEY, sub);
+        payload.put("jti", UUID.randomUUID().toString());
 
         //过期时间
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime expireTime = now.plusSeconds(expire);
-        payload.put(JWTPayload.EXPIRES_AT, expireTime);
+        long now = Instant.now().getEpochSecond();
+        long expiresAt = now + expire;
+        payload.put(JWTPayload.EXPIRES_AT, expiresAt);
 
         //签发时间
         payload.put(JWTPayload.ISSUED_AT, now);

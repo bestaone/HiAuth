@@ -49,8 +49,8 @@ class Oauth2RegisteredClientServiceTests {
         o.setScopes(txt);
         o.setClientSettings(txt);
         o.setTokenSettings(txt);
-        o.setAppId(1L);
-        o.setCid(1L);
+        o.setAppId(10011L);
+        o.setTid(10001L);
         service.save(o);
         Assert.notNull(o.getId(), "添加失败");
 

@@ -14,7 +14,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 /**
  * 系统日志
@@ -40,14 +40,14 @@ class SysLogServiceTests {
         o.setActor(txt);
         o.setActorIp(txt);
         o.setActorType(1);
-        o.setEventTime(LocalDateTime.now());
+        o.setOccurredAt(OffsetDateTime.now());
         o.setEventType(txt);
         o.setEventLevel(1);
         o.setEventResult(txt);
         o.setEventDesc(txt);
         o.setSourceSys(txt);
         o.setSourceModule(txt);
-        o.setCreateTime(LocalDateTime.now());
+        o.setCreatedAt(OffsetDateTime.now());
         service.save(o);
         Assert.notNull(o.getId(), "添加失败");
 

@@ -5,12 +5,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 public class QrCodeAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
 
     public QrCodeAuthenticationFilter() {
-        super(new AntPathRequestMatcher("/wechat/qrcode/doLogin"));
+        super(PathPatternRequestMatcher.withDefaults().matcher("/wechat/qrcode/doLogin"));
     }
 
     @Override

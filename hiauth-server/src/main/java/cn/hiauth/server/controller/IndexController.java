@@ -1,14 +1,15 @@
 package cn.hiauth.server.controller;
 
-import cn.hiauth.server.api.vo.IndexCorpAppVo;
+import cn.hiauth.server.api.vo.IndexTenantAppVo;
 import cn.hiauth.server.config.props.AppProperties;
 import cn.hiauth.server.config.props.WechatProperties;
 import cn.hiauth.server.config.web.auth.AuthUser;
 import cn.hiauth.server.entity.*;
-import cn.hiauth.server.mapper.CorpAppMapper;
+import cn.hiauth.server.entity.bo.TenantAppInfo;
+import cn.hiauth.server.mapper.TenantAppMapper;
 import cn.hiauth.server.service.AppService;
-import cn.hiauth.server.service.CorpService;
-import cn.hiauth.server.service.EmployeeService;
+import cn.hiauth.server.service.TenantService;
+import cn.hiauth.server.service.UserService;
 import cn.hiauth.server.service.Oauth2RegisteredClientService;
 import cn.hiauth.server.utils.Constant;
 import cn.hutool.core.lang.Snowflake;
@@ -44,13 +45,13 @@ public class IndexController {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
-    private CorpService corpService;
+    private TenantService tenantService;
 
     @Autowired
     private AppService appService;
 
     @Autowired
-    private EmployeeService employeeService;
+    private UserService userService;
 
     @Autowired
     private WechatProperties wechatProperties;
@@ -59,7 +60,7 @@ public class IndexController {
     private Oauth2RegisteredClientService oauth2RegisteredClientService;
 
     @Autowired
-    private CorpAppMapper corpAppMapper;
+    private TenantAppMapper tenantAppMapper;
 
     @GetMapping(value = {"/", "/index"})
     public String index(HttpServletRequest request, Model model, Authentication auth) {
@@ -69,23 +70,23 @@ public class IndexController {
         if (StringUtils.hasText(clientId)) {
             Oauth2RegisteredClient client = oauth2RegisteredClientService.findByClientId(clientId);
             if (client != null && client.getAppId() != null) {
-                List<CorpAppInfo> cpis = corpAppMapper.limitCorpAppInfoByUserId(authUser.getUserId(), client.getAppId());
+                List<TenantAppInfo> cpis = tenantAppMapper.limitTenantAppInfoByAccountId(authUser.getAccountId(), client.getAppId());
                 if (cpis != null && !cpis.isEmpty() && StringUtils.hasText(cpis.get(0).getAppHome())) {
                     return "redirect:" + cpis.get(0).getAppHome();
                 }
             }
         }
         //如果主动添加了client_id,则跳转到对应的系统
-        List<IndexCorpAppVo> indexCorpApps = corpService.findIndexCorpAppByUserId(authUser.getUserId(), null);
-        model.addAttribute("corpApps", indexCorpApps);
+        List<IndexTenantAppVo> indexTenantApps = tenantService.findIndexTenantAppByAccountId(authUser.getAccountId(), null);
+        model.addAttribute("tenantApps", indexTenantApps);
         return "index";
     }
 
     @GetMapping(value = {"/openApp"})
-    public String openApp(@RequestParam("cid") Long cid, @RequestParam("appId") Long appId, Authentication auth) {
+    public String openApp(@RequestParam("tid") Long tid, @RequestParam("appId") Long appId, Authentication auth) {
         AuthUser authUser = (AuthUser) auth.getPrincipal();
         App app = appService.getById(appId);
-        employeeService.swichCorp(authUser.getUserId(), cid);
+        userService.switchTenant(authUser.getAccountId(), tid);
         return "redirect:" + app.getHome();
     }
 
@@ -129,15 +130,15 @@ public class IndexController {
         return appProperties.getLoginPagePath();
     }
 
-    @GetMapping({"/user/me"})
+    @GetMapping({"/account/me"})
     public String me(Model model, Authentication auth) {
         if (auth.getPrincipal() != null) {
-            User user = (User) auth.getPrincipal();
-            model.addAttribute("user", user);
-            List<AuthorizationConsent> authorizationConsentList = myAuthorizationConsentList(user.getUsername());
+            Account account = (Account) auth.getPrincipal();
+            model.addAttribute("account", account);
+            List<AuthorizationConsent> authorizationConsentList = myAuthorizationConsentList(account.getUsername());
             model.addAttribute("authorizationConsentList", authorizationConsentList);
         }
-        return "user/me";
+        return "account/me";
     }
 
     private List<AuthorizationConsent> myAuthorizationConsentList(String username) {

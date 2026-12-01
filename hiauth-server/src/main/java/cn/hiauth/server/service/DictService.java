@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public interface DictService extends IService<Dict> {
 
-    IPage<Dict> pageByPcode(Page<Dict> p, LambdaQueryWrapper<Dict> queryWapper, String pCode, boolean isRoot);
+    IPage<Dict> pageByPid(Page<Dict> p, LambdaQueryWrapper<Dict> queryWapper);
 
     int childCount(Set<Long> ids);
 

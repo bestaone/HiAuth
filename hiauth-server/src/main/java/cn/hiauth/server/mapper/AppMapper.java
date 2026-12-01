@@ -18,17 +18,17 @@ public interface AppMapper extends BaseMapper<App> {
 
     @Select("""
                 SELECT DISTINCT O.* FROM t_app O
-                LEFT JOIN t_corp_app AS O1 ON O1.app_id = O.id
-                WHERE O1.corp_id = #{cid}
+                LEFT JOIN t_tenant_app AS O1 ON O1.app_id = O.id
+                WHERE O1.tid = #{tid}
             """)
-    List<App> findByCid(@Param("cid") Long cid);
+    List<App> findByTid(@Param("tid") Long tid);
 
     @Select("""
                 SELECT * FROM t_app
                 WHERE id NOT IN(
                     SELECT O.id FROM t_app O
                     LEFT JOIN oauth2_registered_client AS O1 ON O1.app_id = O.id
-                    WHERE O1.cid = #{dto.cid}
+                    WHERE O1.tid = #{dto.tid}
                 )
                 OFFSET #{dto.offset} LIMIT #{dto.limit}
             """)
@@ -37,7 +37,7 @@ public interface AppMapper extends BaseMapper<App> {
     @Select("""
                 SELECT O.* FROM t_app O
                 LEFT JOIN oauth2_registered_client AS O1 ON O1.app_id = O.id
-                WHERE O1.cid = #{dto.cid}
+                WHERE O1.tid = #{dto.tid}
                 OFFSET #{dto.offset} LIMIT #{dto.limit}
             """)
     List<App> limitHaveApp(@Param("dto") AppClientLimitDto dto);

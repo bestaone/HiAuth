@@ -41,34 +41,34 @@
             <div class="collapse navbar-collapse" id="navbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'corpMgr')}">
-                        <a aria-current="page" th:class="${active=='corpMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/corpMgr}">租户管理</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'tenantMgr')}">
+                        <a aria-current="page" th:class="${active=='tenantMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/tenantMgr}">租户管理</a>
                     </li>
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'myCorpMgr')}">
-                        <a aria-current="page" th:class="${active=='myCorpMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/myCorpMgr}">我的租户</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'myTenantMgr')}">
+                        <a aria-current="page" th:class="${active=='myTenantMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/myTenantMgr}">我的租户</a>
                     </li>
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'userMgr')}">
-                        <a aria-current="page" th:class="${active=='userMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/userMgr}">用户管理</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'accountMgr')}">
+                        <a aria-current="page" th:class="${active=='accountMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/accountMgr}">用户管理</a>
                     </li>
 
                     <li class="nav-item" th:if="${#arrays.contains(item, 'orgMgr')}">
-                        <a aria-current="page" th:class="${active=='orgMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + corpId + '/orgMgr'}">组织管理</a>
+                        <a aria-current="page" th:class="${active=='orgMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + tenantId + '/orgMgr'}">组织管理</a>
                     </li>
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'empMgr')}">
-                        <a aria-current="page" th:class="${active=='empMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + corpId + '/empMgr'}">员工管理</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'userMgr')}">
+                        <a aria-current="page" th:class="${active=='userMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + tenantId + '/userMgr'}">租户用户管理</a>
                     </li>
                     <li class="nav-item" th:if="${#arrays.contains(item, 'roleMgr')}">
-                        <a aria-current="page" th:class="${active=='roleMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + corpId + '/roleMgr'}">角色管理</a>
+                        <a aria-current="page" th:class="${active=='roleMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + tenantId + '/roleMgr'}">角色管理</a>
                     </li>
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'corpAppClientMgr')}">
-                        <a aria-current="page" th:class="${active=='corpAppClientMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + corpId + '/corpAppClientMgr'}">应用管理</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'tenantAppClientMgr')}">
+                        <a aria-current="page" th:class="${active=='tenantAppClientMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + tenantId + '/tenantAppClientMgr'}">应用管理</a>
                     </li>
 
                     <li class="nav-item" th:if="${#arrays.contains(item, 'appMgr')}">
                         <a aria-current="page" th:class="${active=='appMgr'}? 'nav-link active' : 'nav-link'" th:href="@{/appMgr}">应用管理</a>
                     </li>
-                    <li class="nav-item" th:if="${#arrays.contains(item, 'appResourceMgr')}">
-                        <a aria-current="page" th:class="${active=='appResourceMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + appId + '/appResourceMgr'}">菜单管理</a>
+                    <li class="nav-item" th:if="${#arrays.contains(item, 'resourceMgr')}">
+                        <a aria-current="page" th:class="${active=='resourceMgr'}? 'nav-link active' : 'nav-link'" th:href="${'/' + appId + '/resourceMgr'}">菜单管理</a>
                     </li>
 
 <!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'index')}">-->
@@ -76,9 +76,9 @@
 <!--                    </li>-->
 <!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'appMgr')}"><a th:class="${active=='appMgr'}? 'nav-link active' : 'nav-link'" href="/appMgr">应用管理</a></li>-->
 <!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'orgMgr')}"><a th:class="${active=='orgMgr'}? 'nav-link active' : 'nav-link'" href="/orgMgr">组织管理</a></li>-->
-<!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'empMgr')}"><a th:class="${active=='empMgr'}? 'nav-link active' : 'nav-link'" href="/empMgr">用户管理</a></li>-->
+<!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'userMgr')}"><a th:class="${active=='userMgr'}? 'nav-link active' : 'nav-link'" href="/userMgr">用户管理</a></li>-->
 <!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'roleMgr')}"><a th:class="${active=='roleMgr'}? 'nav-link active' : 'nav-link'" href="/roleMgr">角色管理</a></li>-->
-<!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'appResourceMgr')}"><a th:class="${active=='appResourceMgr'}? 'nav-link active' : 'nav-link'" href="/appResourceMgr">权限管理</a></li>-->
+<!--                    <li class="nav-item" th:if="${#arrays.contains(item, 'resourceMgr')}"><a th:class="${active=='resourceMgr'}? 'nav-link active' : 'nav-link'" href="/resourceMgr">权限管理</a></li>-->
 
 
 <!--                    <li class="nav-item dropdown">-->

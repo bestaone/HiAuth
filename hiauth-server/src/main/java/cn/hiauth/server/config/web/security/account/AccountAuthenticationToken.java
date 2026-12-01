@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
+import java.util.Collections;
 
 public class AccountAuthenticationToken extends AbstractAuthenticationToken {
 
@@ -15,7 +16,7 @@ public class AccountAuthenticationToken extends AbstractAuthenticationToken {
     private String captcha;
 
     public AccountAuthenticationToken(String formToken, String clientId, String username, String password, String captcha) {
-        super(null);
+        super(Collections.emptyList());
         this.formToken = formToken;
         this.clientId = clientId;
         this.principal = username;

@@ -5,17 +5,23 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>cn.hiauth</groupId>
+    <parent>
+        <groupId>cn.hiauth</groupId>
+        <artifactId>hiauth-client-starter</artifactId>
+        <version>4.0.0</version>
+    </parent>
+
     <artifactId>hiauth-client-resource-spring-boot-starter</artifactId>
-    <version>1.0.0</version>
+    <version>${revision}</version>
     <packaging>jar</packaging>
     <name>hiauth-client-resource-spring-boot-starter</name>
     <description>hiauth-client-resource-spring-boot-starter</description>
     <url>https://github.com/bestaone/hiauth</url>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <revision>${hiauth-client-resource-spring-boot-starter.version}</revision>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -24,7 +30,7 @@
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
-                <version>3.4.5</version>
+                <version>4.0.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -45,7 +51,7 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -58,17 +64,16 @@
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
-            <version>5.8.38</version>
+            <version>5.8.43</version>
         </dependency>
         <dependency>
             <groupId>cn.webestar.scms</groupId>
             <artifactId>commons</artifactId>
-            <version>1.2.0</version>
+            <version>4.2.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>cn.hiauth</groupId>
             <artifactId>hiauth-client-commons</artifactId>
-            <version>1.0.0</version>
         </dependency>
     </dependencies>
 
@@ -79,8 +84,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <source>17</source>
-                    <target>17</target>
+                    <source>21</source>
+                    <target>21</target>
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
@@ -103,7 +108,7 @@
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <version>3.3.0</version>
                 <configuration>
-                    <source>17</source>
+                    <source>21</source>
                     <encoding>UTF-8</encoding>
                     <additionalJOptions>
                         <additionalJOption>-Xdoclint:none</additionalJOption>

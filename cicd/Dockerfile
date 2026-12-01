@@ -1,4 +1,4 @@
-FROM ubuntu:jdk21-ng-24
+FROM bestaone/ubuntu:jdk21-ng-24
 
 # 设置语言
 ENV LANG en_US.UTF-8

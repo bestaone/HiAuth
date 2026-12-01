@@ -1,6 +1,6 @@
 package cn.hiauth.server.entity;
 
-import cn.webestar.scms.commons.entity.BasicDO;
+import cn.webestar.scms.commons.entity.BasicDo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,15 +15,7 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = false)
 @TableName(value = "oauth2_registered_client", autoResultMap = true)
 @Schema(name = "Oauth2RegisteredClient", description = "oauth2客户端")
-public class Oauth2RegisteredClient extends BasicDO<String> {
-
-    @TableField("cid")
-    @Schema(description = "租户ID(扩展添加字段)")
-    private Long cid;
-
-    @TableField("app_id")
-    @Schema(description = "应用id(扩展添加字段)")
-    private Long appId;
+public class Oauth2RegisteredClient extends BasicDo<String> {
 
     @TableField("client_id")
     @Schema(description = "")
@@ -72,5 +64,13 @@ public class Oauth2RegisteredClient extends BasicDO<String> {
     @TableField("token_settings")
     @Schema(description = "")
     private String tokenSettings;
+
+    @TableField("app_id")
+    @Schema(description = "应用id(扩展添加字段)")
+    private Long appId;
+
+    @TableField("tid")
+    @Schema(description = "租户ID(扩展添加字段)")
+    private Long tid;
 
 }

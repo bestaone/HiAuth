@@ -25,13 +25,13 @@ public class TestController {
     @GetMapping("/unpapi/test/byZero")
     public R<String> testByZero() {
         int i = 1 / 0;
-        return R.success("byZero");
+        return R.ok("byZero");
     }
 
     @GetMapping("/unpapi/test/assert")
     public R<String> testAssert() {
         Assert.isTrue(false, SysCode.biz(1), "assert false");
-        return R.success("testAssert");
+        return R.ok("testAssert");
     }
 
 }

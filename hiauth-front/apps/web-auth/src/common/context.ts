@@ -16,9 +16,7 @@ class ContextManager {
   private cache: null | StorageManager = new StorageManager({ prefix: 'auth' });
   private initialContext: Context = defaultContext;
   private saveContext: (preference: Context) => void;
-  private state: Context = reactive<Context>({
-    ...this.loadContext(),
-  });
+  private state: Context = reactive(merge({}, defaultContext));
 
   constructor() {
     // 避免频繁的操作缓存
@@ -26,6 +24,7 @@ class ContextManager {
       (context: Context) => this._saveContext(context),
       150,
     );
+    void this.loadContext().catch(console.warn);
   }
 
   public getContext() {
@@ -39,7 +38,7 @@ class ContextManager {
     this.saveContext(this.state);
     // 从存储中移除偏好设置项
     [STORAGE_KEY].forEach((key) => {
-      this.cache?.removeItem(key);
+      void this.cache?.removeItem(key);
     });
     this.updateContext(this.state);
   }
@@ -51,15 +50,16 @@ class ContextManager {
   }
 
   private _saveContext(preference: Context) {
-    this.cache?.setItem(STORAGE_KEY, preference);
+    void this.cache?.setItem(STORAGE_KEY, preference);
   }
 
   private loadCachedContext() {
     return this.cache?.getItem<Context>(STORAGE_KEY);
   }
 
-  private loadContext(): Context {
-    return this.loadCachedContext() || { ...defaultContext };
+  private async loadContext(): Promise<void> {
+    const cachedContext = await this.loadCachedContext();
+    if (cachedContext) Object.assign(this.state, cachedContext);
   }
 }
 
