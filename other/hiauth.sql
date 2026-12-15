@@ -345,8 +345,10 @@ CREATE TABLE t_org_user (
     id bigint PRIMARY KEY,
     user_id bigint NOT NULL,
     org_id bigint NOT NULL,
+    is_primary boolean NOT NULL DEFAULT false,
     CONSTRAINT uk_org_user UNIQUE (user_id, org_id)
 );
+CREATE UNIQUE INDEX uk_org_user_primary ON t_org_user(user_id) WHERE is_primary;
 
 COMMENT ON TABLE t_org_user IS '组织租户用户关系';
 COMMENT ON COLUMN t_org_user.id IS '主键';
@@ -354,12 +356,12 @@ COMMENT ON COLUMN t_org_user.user_id IS '租户用户';
 COMMENT ON COLUMN t_org_user.org_id IS '组织';
 
 INSERT INTO t_org_user (
-    id, user_id, org_id
+    id, user_id, org_id, is_primary
 ) VALUES
-    (1, 10001, 10021),
-    (2, 10002, 10021),
-    (3, 10003, 10021),
-    (4, 10004, 10021);
+    (1, 10001, 10021, true),
+    (2, 10002, 10021, true),
+    (3, 10003, 10021, true),
+    (4, 10004, 10021, true);
 
 DROP TABLE IF EXISTS t_org;
 CREATE TABLE t_org (

@@ -36,7 +36,11 @@
             const $sliderTitle = $sliderTrack.find('.slider-title');
             const $captchaInput = $sliderTrack.find('[name="captcha"]');
 
-            let isDragging = false;
+            const initialTitle = $sliderTitle.text();
+            const initialIcon = $sliderThumb.html();
+            $sliderThumb.css('touch-action', 'none');
+            let pointerId = null;
+            let pending = false;
             let isVerified = false;  // 添加验证状态变量
             let startX = 0;
             let endX = 0;
@@ -46,13 +50,13 @@
 
             // 重置方法
             function reset() {
-                $sliderThumb.animate({left: 0}, 300);
-                $thumbTrack.animate({width: 0}, 300);
+                $sliderThumb.stop(true).animate({left: 0}, 300);
+                $thumbTrack.stop(true).animate({width: 0}, 300);
                 $sliderTrack.removeClass('success');
                 $sliderThumb.removeClass('success');
                 $sliderTitle.removeClass('success');
-                $sliderTitle.text('按住滑块，拖动到最右边');
-                $sliderThumb.html('<img src="../static/img/chevron-right-light.png" alt="">');
+                $sliderTitle.text(initialTitle);
+                $sliderThumb.html(initialIcon);
                 isVerified = false;
                 $captchaInput.val('');
             }
@@ -62,22 +66,30 @@
                 reset: reset
             });
 
-            // 鼠标按下事件
-            $sliderThumb.on('mousedown', function (e) {
-                // 如果已经验证成功，则不再允许拖动
-                if (isVerified) return;
-                isDragging = true;
-                startX = e.clientX;
-                startTime = new Date().getTime();
-                startLeft = parseInt($sliderThumb.css('left')) || 0;
+            function retry() {
+                reset();
+                if (typeof settings.errorCallback === 'function') {
+                    settings.errorCallback.call($sliderTrack);
+                }
+            }
+
+            $sliderThumb.on('pointerdown', function (e) {
+                const pointer = e.originalEvent;
+                if (isVerified || pending || pointerId !== null || pointer.button !== 0) return;
+                pointerId = pointer.pointerId;
+                this.setPointerCapture(pointerId);
+                $sliderThumb.stop(true);
+                $thumbTrack.stop(true);
+                startX = pointer.clientX;
+                startTime = Date.now();
+                startLeft = parseFloat($sliderThumb.css('left')) || 0;
                 e.preventDefault();
             });
 
-            // 鼠标移动事件
-            $(document).on('mousemove', function (e) {
-                if (!isDragging) return;
+            $sliderThumb.on('pointermove', function (e) {
+                if (e.originalEvent.pointerId !== pointerId) return;
 
-                const diffX = e.clientX - startX;
+                const diffX = e.originalEvent.clientX - startX;
                 const newLeft = startLeft + diffX;
 
                 // 限制滑块移动范围
@@ -88,11 +100,16 @@
                 $thumbTrack.css('width', boundedLeft);
             });
 
-            // 鼠标释放事件
-            $(document).on('mouseup', function (e) {
-                if (!isDragging) return;
-                isDragging = false;
-                endX = e.clientX;
+            $sliderThumb.on('pointercancel lostpointercapture', function (e) {
+                if (e.originalEvent.pointerId !== pointerId) return;
+                pointerId = null;
+                retry();
+            });
+
+            $sliderThumb.on('pointerup', function (e) {
+                if (e.originalEvent.pointerId !== pointerId) return;
+                pointerId = null;
+                endX = e.originalEvent.clientX;
                 endTime = new Date().getTime();
 
                 // 检查是否拖动到最右边
@@ -111,13 +128,15 @@
                         endTime: endTime
                     };
 
-                    // 调用后台接口
+                    pending = true;
+                    $sliderTitle.text('正在验证…');
                     $.ajax({
                         url: '/auth/code/captcha',
                         type: 'POST',
                         data: JSON.stringify(data),
                         contentType: 'application/json',
                         success: function(response) {
+                            pending = false;
                             if(response.code === 100000){
                                 $sliderThumb.css('left', maxLeft);
                                 $sliderTrack.addClass('success');
@@ -125,7 +144,7 @@
                                 $sliderTitle.addClass('success');
                                 $sliderTitle.text('验证成功');
                                 // 修改滑块内容为绿色对号
-                                $sliderThumb.html('<img src="../static/img/chevron-success.png" alt="">');
+                                $sliderThumb.html('<img src="../static/img/chevron-success.svg" alt="">');
                                 // 设置验证状态为已验证
                                 isVerified = true;
                                 $captchaInput.val(response.data);
@@ -133,25 +152,17 @@
                                     settings.successCallback.call($sliderTrack, data);
                                 }
                             } else {
-                                // 验证失败时重置
-                                reset();
+                                retry();
                             }
                         },
                         error: function() {
-                            // 请求失败时重置
-                            reset();
+                            pending = false;
+                            retry();
                         }
                     });
 
                 } else {
-                    // 如果没有拖动到最右边，回到初始位置
-                    $sliderThumb.animate({left: 0}, 300);
-                    $thumbTrack.animate({width: 0}, 300);
-
-                    // 执行错误回调
-                    if (typeof settings.errorCallback === 'function') {
-                        settings.errorCallback.call($sliderTrack);
-                    }
+                    retry();
                 }
             });
         });

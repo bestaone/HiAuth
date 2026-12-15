@@ -18,11 +18,11 @@ $(function () {
         rules: {
             account: {
                 required: true,
-                rangelength: [3, 10]
+                rangelength: [3, 20]
             },
             password: {
                 required: true,
-                rangelength: [3, 10]
+                rangelength: [3, 20]
             },
             captcha: {
                 required: true,

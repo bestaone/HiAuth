@@ -1,4 +1,4 @@
-<h1 align="center">Hi Auth</h1>
+<h1 align="center">HiAuth</h1>
 
 <div align="center">
 
@@ -234,4 +234,6 @@ public String protectedResource() {
 >如果群二维码失效了，请先添加我的微信，然我我拉你入群。
 
 ## 授权协议
-本项目执行 [MIT](https://github.com/bestaone/HiAuth/blob/master/LICENSE) 协议
+Copyright © 2025 HiAuth
+
+本项目采用 [Apache License 2.0](LICENSE)。

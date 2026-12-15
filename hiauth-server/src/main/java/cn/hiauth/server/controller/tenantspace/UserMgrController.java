@@ -89,7 +89,9 @@ public class UserMgrController {
         Long tid = SessionContextHolder.getTenantId();
         Assert.notNull(tid, SysCode.biz(1), "未登录租户空间");
         UserVo vo = userService.modify(tid, dto);
-        roleService.setUserRole(vo.getId(), dto.getRoleIds());
+        if (dto.getRoleIds() != null) {
+            roleService.setUserRole(vo.getId(), dto.getRoleIds());
+        }
         return R.ok(vo);
     }
 

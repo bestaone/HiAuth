@@ -17,6 +17,13 @@
     <name>hiauth-server</name>
     <description>Demo project for Spring Boot</description>
 
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+
     <properties>
         <scms.version>4.2.0-SNAPSHOT</scms.version>
         <java.version>21</java.version>

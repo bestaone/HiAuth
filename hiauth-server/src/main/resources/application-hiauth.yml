@@ -3,10 +3,11 @@ server.port: 8080
 app.cache.prefix: hiauth
 app.readonly.account: admin,corpadmin
 app.login.baseImageChar: 23456789abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ
+app.cors-origin-patterns: "*"
 
 logging.level:
-  root: INFO
-  cn.hiauth: DEBUG
+  root: ${log.level:INFO}
+  cn.hiauth: ${log.level:INFO}
   com.alibaba.nacos: INFO
   org.springframework.data.redis: INFO
   io.lettuce.core: INFO

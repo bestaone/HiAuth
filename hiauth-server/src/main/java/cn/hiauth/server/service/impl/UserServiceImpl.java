@@ -60,7 +60,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User o = dto.toDo();
         this.save(o);
         if (dto.getOrgIds() != null && !dto.getOrgIds().isEmpty()) {
-            orgMapper.addOrgUser(orgLinks(dto.getTid(), o.getId(), dto.getOrgIds()));
+            orgMapper.addOrgUser(orgLinks(dto.getTid(), o.getId(), dto.getOrgIds(), null));
         }
         return UserVo.convert(o, dto.getOrgIds(), null);
     }
@@ -71,20 +71,23 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User o = dto.toDo();
         boolean updated = update(o, new LambdaQueryWrapper<User>().eq(User::getTid, tid).eq(User::getId, o.getId()));
         Assert.isTrue(updated, SysCode.biz(1), "当前租户中不存在该用户");
-        if (dto.getOrgIds() != null && !dto.getOrgIds().isEmpty()) {
-            List<Map<String, Object>> links = orgLinks(tid, o.getId(), dto.getOrgIds());
-            orgMapper.resetUserOrg(tid, o.getId(), dto.getOrgIds());
-            orgMapper.modifyOrgUser(links);
+        if (dto.getOrgIds() != null) {
+            Long primary = orgMapper.primaryOrg(o.getId());
+            orgMapper.del(tid, Set.of(o.getId()));
+            if (!dto.getOrgIds().isEmpty()) {
+                orgMapper.addOrgUser(orgLinks(tid, o.getId(), dto.getOrgIds(), primary));
+            }
         }
         return UserVo.convert(o, dto.getOrgIds(), null);
     }
 
-    private List<Map<String, Object>> orgLinks(Long tid, Long userId, Set<Long> orgIds) {
+    private List<Map<String, Object>> orgLinks(Long tid, Long userId, Set<Long> orgIds, Long previousPrimary) {
         long count = orgMapper.selectCount(new LambdaQueryWrapper<Org>().eq(Org::getTid, tid).in(Org::getId, orgIds));
         Assert.isTrue(count == orgIds.size(), SysCode.biz(1), "组织不属于当前租户");
+        Long primary = previousPrimary != null && orgIds.contains(previousPrimary) ? previousPrimary : Collections.min(orgIds);
         List<Map<String, Object>> links = new ArrayList<>();
         for (Long orgId : orgIds) {
-            links.add(Map.of("id", idGenerator.nextId(), "userId", userId, "orgId", orgId));
+            links.add(Map.of("id", idGenerator.nextId(), "userId", userId, "orgId", orgId, "primary", orgId.equals(primary)));
         }
         return links;
     }

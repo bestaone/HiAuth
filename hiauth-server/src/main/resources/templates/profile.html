@@ -1,30 +1,30 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <th:block th:insert="~{common/include :: header('HiAuth')}"/>
-    <style>
-
-    </style>
-</head>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/portal :: head('个人信息')}"></head>
 <body>
-<div class="container">
-
-    <header th:with="item=${#strings.arraySplit('tenantMgr,myTenantMgr,appMgr,accountMgr',',')}">
-        <th:block th:insert="~{common/include :: navbar('profile',${item})}"/>
-    </header>
-
-    <main>
-        个人信息
-    </main>
-
-    <th:block th:insert="~{common/include :: footer}"/>
-
-</div>
-<th:block th:insert="~{common/include :: commonjs}"/>
-<script>
-    $(function () {
-        console.log("xx")
-    })
-</script>
+<header th:replace="~{common/portal :: header}"></header>
+<main class="wrap profile">
+    <h1>个人信息</h1>
+    <section class="sheet" aria-label="账号资料">
+        <div class="summary">
+            <span th:replace="~{common/portal :: avatar}"></span>
+            <div>
+                <h2 th:text="${displayName}"></h2>
+                <span th:if="${username != null and username != displayName}" th:text="|@${username}|"></span>
+            </div>
+        </div>
+        <dl class="profile-details">
+            <div><dt>手机号</dt><dd th:text="${phone}"></dd></div>
+            <div><dt>账号状态</dt><dd th:switch="${status}">
+                <span th:case="1" class="enabled">已启用</span>
+                <span th:case="0">已禁用</span>
+                <span th:case="*">未知</span>
+            </dd></div>
+            <div><dt>注册时间</dt><dd th:text="${registeredAt == null ? '暂无记录' : #temporals.format(registeredAt, 'yyyy-MM-dd HH:mm')}"></dd></div>
+            <div><dt>最近登录时间</dt><dd th:text="${lastLoginAt == null ? '暂无记录' : #temporals.format(lastLoginAt, 'yyyy-MM-dd HH:mm')}"></dd></div>
+        </dl>
+    </section>
+</main>
+<footer th:replace="~{common/portal :: footer}"></footer>
 </body>
 </html>

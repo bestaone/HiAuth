@@ -7,13 +7,14 @@ import cn.hiauth.server.config.web.auth.FederatedIdentityIdTokenCustomizer;
 import cn.hiauth.server.config.web.security.MultiAuthUserService;
 import cn.hiauth.server.utils.jose.Jwks;
 import cn.webestar.scms.cache.CacheUtil;
-import com.fasterxml.jackson.databind.Module;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.hiauth.server.config.web.auth.AuthUser;
+import cn.hiauth.server.config.web.auth.AuthGrantedAuthority;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -22,8 +23,10 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
-import org.springframework.security.jackson2.SecurityJackson2Modules;
+import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.oidc.OidcScopes;
@@ -35,9 +38,8 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
-import org.springframework.security.oauth2.server.authorization.jackson2.OAuth2AuthorizationServerJackson2Module;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.security.oauth2.server.authorization.oidc.authentication.OidcUserInfoAuthenticationContext;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
@@ -47,6 +49,8 @@ import org.springframework.security.oauth2.server.authorization.token.OAuth2Toke
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.time.Duration;
 import java.util.List;
@@ -68,6 +72,19 @@ public class AuthServerConfig {
     @Resource
     private LoginUrlAuthenticationEntryPoint authenticationEntryPoint;
 
+    @Bean
+    public UrlBasedCorsConfigurationSource corsConfigurationSource(@Value("${app.cors-origin-patterns:*}") List<String> origins) {
+        var source = new UrlBasedCorsConfigurationSource();
+        if (!origins.isEmpty()) {
+            var cors = new CorsConfiguration();
+            cors.setAllowedOriginPatterns(origins);
+            cors.setAllowedMethods(List.of("*"));
+            cors.setAllowedHeaders(List.of("*"));
+            source.registerCorsConfiguration("/**", cors);
+        }
+        return source;
+    }
+
     /**
      * Spring Authorization Server 相关配置，主要配置OAuth 2.1和OpenID Connect 1.0
      */
@@ -77,6 +94,7 @@ public class AuthServerConfig {
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = new OAuth2AuthorizationServerConfigurer();
         http
                 .securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
+                .cors(Customizer.withDefaults())
                 .with(authorizationServerConfigurer, (authorizationServer) ->
                         authorizationServer
                                 .authorizationEndpoint(authorizationEndpoint -> authorizationEndpoint
@@ -133,19 +151,10 @@ public class AuthServerConfig {
     @Bean
     public OAuth2AuthorizationService authorizationService(JdbcTemplate jdbcTemplate, RegisteredClientRepository registeredClientRepository) {
         JdbcOAuth2AuthorizationService service = new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
-        JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper authorizationRowMapper = new JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper(registeredClientRepository);
-        // 在现代 JDBC 驱动（JDBC 4.0+）中，通常不需要显式设置 LobHandler
-        //authorizationRowMapper.setLobHandler(new DefaultLobHandler());
-        ClassLoader classLoader = JdbcOAuth2AuthorizationService.class.getClassLoader();
-        List<Module> securityModules = SecurityJackson2Modules.getModules(classLoader);
-        ObjectMapper om = new ObjectMapper();
-        om.registerModules(securityModules);
-        om.registerModule(new OAuth2AuthorizationServerJackson2Module());
-        //om.addMixIn(AuthUser.class, AuthUserMixin.class);
-        //om.addMixIn(AuthGrantedAuthority.class, AuthGrantedAuthorityMixin.class);
-        om.addMixIn(Long.class, Object.class);
-        authorizationRowMapper.setObjectMapper(om);
-        service.setAuthorizationRowMapper(authorizationRowMapper);
+        BasicPolymorphicTypeValidator.Builder types = BasicPolymorphicTypeValidator.builder().allowIfSubType(AuthUser.class).allowIfSubType(AuthGrantedAuthority.class).allowIfSubType(Long.class);
+        JsonMapper mapper = JsonMapper.builder().addModules(SecurityJacksonModules.getModules(AuthServerConfig.class.getClassLoader(), types)).build();
+        service.setAuthorizationRowMapper(new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(registeredClientRepository, mapper));
+        service.setAuthorizationParametersMapper(new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper(mapper));
         return service;
     }
 

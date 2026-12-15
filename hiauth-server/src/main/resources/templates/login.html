@@ -1,376 +1,226 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
-    <meta content="" name="description">
-    <title id="titleName"></title>
-    <script th:src="@{webjars/jquery/3.7.1/jquery.min.js}"></script>
-    <script th:src="@{static/js/jquery.validate.min.js}"></script>
-    <script src="../static/js/sliderCaptcha.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">统一认证中心</title>
+    <script th:src="@{/webjars/jquery/3.7.1/jquery.min.js}"></script>
+    <script th:src="@{/static/js/jquery.validate.min.js}"></script>
+    <script th:src="@{/static/js/sliderCaptcha.js}"></script>
     <style>
         :root {
-            --primary-border-color: rgb(61 33 68);
-            --primary-text-color: rgb(61 33 68);
-            --primary-but-color: rgb(61 33 68);
-            --error-color: #a94442;
+            --ink: #28243d;
+            --accent: #5642a1;
+            --muted: #635e74;
+            --error: #a3283e;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
         }
-
-        html, body {
-            height: 100vh;
-            width: 100%;
+        * { box-sizing: border-box; }
+        body {
             margin: 0;
-            padding: 0;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            padding: clamp(16px, 4vw, 64px);
+            background: linear-gradient(120deg, #fbfaffaa, #ebe6ff99), url("static/img/login-bg.jpg") center / cover, #f1eef8;
         }
-
-        .text-center {
-            height: 100%;
-            width: 100%;
-            background: url("static/img/login-bg.jpg") 100% 100% no-repeat;
-            background-size: 100% 100%;
+        main {
+            width: min(100%, 440px);
+            min-width: 0;
+            padding: clamp(24px, 5vw, 44px);
+            border: 1px solid #e3deec;
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 20px 64px -20px #36265140;
         }
-
-        .form-signIn {
-            float: right;
-            width: 720px;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.6);
-            position: relative;
-        }
-
-        .tab-content {
-            box-sizing: border-box;
-            position: absolute;
-            left: 50%;
-            top: 45%;
-            transform: translate(-50%, -50%);
-            width: 420px;
-            height: 480px;
-            border: 1px solid var(--primary-border-color);
-            border-radius: 8px;
-            padding: 48px 30px 0 30px;
-        }
-
-        .title {
-            font-size: 28px;
-            font-weight: bold;
-            line-height: 32px;
-            text-align: center;
-            color: var(--primary-text-color);
-            margin-bottom: 40px;
-            margin-top: 0;
-        }
-
-        form {
-            width: 360px;
-        }
-
-        .input-group {
-            box-sizing: border-box;
-            height: 40px;
-            border: 1px solid var(--primary-border-color);
-            border-radius: 2px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .input-group input {
-            height: 100%;
-            background: transparent;
-            border: none;
-            width: calc(100% - 40px);
-            box-sizing: border-box;
-            color: var(--primary-text-color);
-        }
-
-        .input-group input:focus-visible {
-            outline: none;
-        }
-
-        .input-group input::placeholder {
-            color: var(--primary-text-color);
-            font-size: 14px;
-        }
-
-        .focus-group {
-            border: 1px solid var(--primary-border-color) !important;
-        }
-
-        .fill-value-group {
-            border: 1px solid var(--primary-border-color);
-        }
-
-        .input-group-icon {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            margin: 0 12px;
-        }
-
-        .btn-login {
-            margin-top: 16px;
-            height: 40px;
-            width: 100%;
-            background: var(--primary-but-color);
-            border: none;
-            font-size: 16px;
-            color: #fff;
-            border-radius: 2px;
-            text-align: center;
-            font-weight: 700;
-            letter-spacing: 4px;
-        }
-
-        .btn-login:disabled {
-            background-color: rgb(61 33 68 / 70%);
-            cursor: not-allowed;
-
-            &:hover {
-                opacity: 1;
+        @media (min-width: 960px) {
+            body {
+                --panel-width: max(600px, 38%);
+                grid-template-columns: 1fr var(--panel-width);
+                padding: 40px 0 max(40px, 10vh);
+                background-image:
+                    linear-gradient(to left, #fffc var(--panel-width), transparent var(--panel-width)),
+                    url("static/img/login-bg.jpg");
+            }
+            main {
+                grid-column: 2;
+                width: min(440px, calc(100% - 64px));
             }
         }
-
-        .logo {
-            height: 50px;
-            position: absolute;
-            top: 37px;
-            left: 37px;
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+        .mark {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--accent);
+        }
+        .mark::before {
+            content: "";
+            width: 15px;
+            height: 17px;
+            background: white;
+            transform: skewX(-10deg);
+            clip-path: polygon(0 0, 32% 0, 32% 38%, 68% 38%, 68% 0, 100% 0, 100% 100%, 68% 100%, 68% 62%, 32% 62%, 32% 100%, 0 100%);
+        }
+        h1 { margin: 28px 0 24px; font-size: clamp(24px, 4vw, 30px); line-height: 1.35; overflow-wrap: anywhere; }
+        form { display: grid; gap: 18px; }
+        .label { display: block; margin-bottom: 7px; font-weight: 600; font-size: 14px; }
+        .input-group, .slider-captcha {
             display: flex;
             align-items: center;
-        }
-
-        .input-invalid {
-            height: 24px;
-            font-size: 10px;
-            color: var(--error-color);
-            margin-top: 2px;
-        }
-
-        input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
-            -webkit-text-fill-color: #D0E1EF !important;
-            -webkit-box-shadow: 0 0 0 5.20833rem transparent inset !important;
-            background-color: transparent !important;
-            -webkit-transition: background-color 50000s ease-in-out 0s;
-            transition: background-color 50000s ease-in-out 0s
-        }
-
-        .showPassword {
-            display: none;
-        }
-
-        .slider-captcha {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            font-size: 14px;
-            color: var(--text-black-color);
+            height: 48px;
+            border: 1px solid #bfbaca;
+            border-radius: 10px;
             overflow: hidden;
         }
-
+        .input-group:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #5642a11a; }
+        .input-group:has(input.error) { border-color: var(--error); }
+        .input-group input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            padding: 0 14px;
+            border: 0;
+            outline: none;
+            color: inherit;
+            background: transparent;
+            font: inherit;
+            font-size: 16px;
+        }
+        input::placeholder { color: #777282; }
+        button { font: inherit; cursor: pointer; }
+        .toggle {
+            height: 44px;
+            min-width: 52px;
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            font-size: 14px;
+        }
+        button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .toggle svg { width: 20px; height: 20px; vertical-align: middle; }
+        #password[type="password"] + .toggle .hide-icon,
+        #password[type="text"] + .toggle .show-icon { display: none; }
+        .toggle:focus-visible { outline-offset: -4px; }
+        .slider-captcha { --thumb-width: 46px; position: relative; background: #f6f4fa; user-select: none; }
         .slider-track {
-            flex-shrink: 0;
+            box-sizing: content-box;
             height: 100%;
             width: 0;
-            z-index: 1;
-            background-color: #ddd;
+            padding-inline-end: calc(var(--thumb-width) / 2);
+            background: #e4ddf6;
         }
-
-        .slider-captcha.success {
-            background-color: var(--input-bgcolor) !important;
-        }
-
         .slider-thumb {
             position: absolute;
-            width: 46px;
-            height: 38px;
-            left: 0;
-            cursor: move;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2;
-            background-color: var(--primary-but-color);
-        }
-
-        .slider-thumb.success {
-            color: rgba(70, 182, 91, 1);
-        }
-
-        .slider-title {
-            position: absolute;
-            line-height: 38px;
-            left: 0;
-            width: 100%;
-            text-align: center;
+            inset: 0 auto 0 0;
             z-index: 1;
-            transition: opacity 0.3s;
-            color: rgb(61, 33, 68, 0.8);
+            display: grid;
+            place-items: center;
+            width: var(--thumb-width);
+            border-radius: 8px;
+            background: var(--accent);
+            cursor: grab;
+            touch-action: none;
         }
-
-        .slider-title.success {
-            z-index: 1;
-            background-color: transparent;
-            color: rgba(70, 182, 91);
-        }
+        .slider-thumb:active { cursor: grabbing; }
+        .slider-thumb img, .slider-thumb svg { width: 20px; height: 20px; pointer-events: none; }
+        .slider-title { position: absolute; inset-inline: 48px 4px; text-align: center; color: var(--muted); font-size: 14px; pointer-events: none; }
+        .slider-captcha.success, .success .slider-track { background: #edf7f1; }
+        .success .slider-title { inset-inline: 4px 48px; color: #276242; }
+        .slider-thumb.success { left: auto !important; right: 0; background: #d7ecdf; cursor: default; }
+        .error-message { display: block; color: var(--error); font-size: 13px; margin-top: 5px; }
+        .alert { margin: 0; padding: 10px 14px; border-radius: 8px; background: #fff0f1; color: var(--error); overflow-wrap: anywhere; }
+        .btn-login { min-height: 48px; border: 0; border-radius: 10px; background: var(--accent); color: white; font-weight: 650; }
+        .btn-login:hover:enabled { background: #463389; }
+        .btn-login:disabled { background: #e6e2ee; color: #655d75; cursor: not-allowed; }
     </style>
 </head>
-<body class="text-center">
-<div class="logo"></div>
-<div class="form-signIn">
-    <div class="tab-content">
-        <p class="title" th:text="${title}">用户登录</p>
-        <form id="accountForm" method="post" th:action="@{account/doLogin}">
-            <input name="_csrf" th:value="${_csrf.token}" type="hidden">
-            <input name="clientId" th:value="${clientId}" type="hidden">
-            <input id="formToken" name="formToken" th:value="${formToken}" type="hidden">
-            <input name="loginType" th:value="pwd" type="hidden">
-            <div class="form-item input-group">
-                <span class="input-group-icon"><img alt="" th:src="@{static/img/yhm_fill.png}"></span>
-                <input aria-label="Account" class="login-input form-control" id="username" name="username" th:placeholder="${usernamePlaceholder}" th:value="${username}" type="text">
+<body>
+<main>
+    <div class="brand"><span class="mark" aria-hidden="true"></span>HiAuth</div>
+    <h1 th:text="${title}">统一认证中心</h1>
+    <form id="accountForm" method="post" th:action="@{account/doLogin}">
+        <input name="_csrf" th:value="${_csrf.token}" type="hidden">
+        <input name="clientId" th:value="${clientId}" type="hidden">
+        <input id="formToken" name="formToken" th:value="${formToken}" type="hidden">
+        <input name="loginType" th:value="pwd" type="hidden">
+        <p class="alert" role="alert" th:if="${param.error}" th:text="${session.SPRING_SECURITY_LAST_EXCEPTION} ? ${session.SPRING_SECURITY_LAST_EXCEPTION.message} : '登录失败，请重试'"></p>
+        <div>
+            <label class="label" for="username">账号</label>
+            <div class="input-group">
+                <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"
+                       required th:placeholder="${usernamePlaceholder}" th:value="${username}">
             </div>
-            <div class="input-invalid">
-                <label class="error" for="username" id="username-error" style="display: none"><i aria-hidden="true" class="fa fa-exclamation-triangle"></i>请输入账号</label>
+        </div>
+        <div>
+            <label class="label" for="password">密码</label>
+            <div class="input-group">
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       required th:placeholder="${passwordPlaceholder}" th:value="${password}">
+                <button class="toggle" type="button" aria-controls="password" aria-label="显示密码" title="显示密码">
+                    <svg class="show-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="hide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 3 18 18M9.8 5.3A10 10 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3.1 4M6.1 6.9A20 20 0 0 0 2 12s3.5 7 10 7c1.7 0 3.3-.5 4.7-1.2M10 10a2.8 2.8 0 0 0 4 4"/>
+                    </svg>
+                </button>
             </div>
-            <div class="form-item input-group">
-                <span class="input-group-icon"><img alt="" th:src="@{static/img/sd_fill.png}"></span>
-                <input aria-label="Password" class="login-input form-control" id="password" name="password" th:placeholder="${passwordPlaceholder}" th:value="${password}" type="password">
-                <span class="input-group-icon">
-                    <img alt="" class="hiddenPassword" th:src="@{static/img/gbck_fill.png}">
-                    <img alt="" class="showPassword" th:src="@{static/img/ck_line.png}">
-                </span>
-            </div>
-            <div class="input-invalid">
-                <label class="error" for="password" id="password-error" style="display: none"><i aria-hidden="true" class="fa fa-exclamation-triangle"></i>请输入密码</label>
-            </div>
-            <div class="form-item input-group">
-                <div class="slider-captcha" id="slider-captcha-account">
-                    <div class="slider-track"></div>
-                    <div class="slider-thumb"><img alt="" class="slider-thumb-icon" src="../static/img/chevron-right.png"></div>
-                    <div class="slider-title">按住滑块，拖动到最右边</div>
-                    <input name="captcha" type="hidden">
+        </div>
+        <div>
+            <span class="label">滑动验证</span>
+            <div class="slider-captcha" id="slider-captcha-account">
+                <div class="slider-track"></div>
+                <div class="slider-thumb">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 6 6 6-6 6m8-12 6 6-6 6"/>
+                    </svg>
                 </div>
+                <span class="slider-title" role="status">向右拖到底以验证</span>
+                <input name="captcha" type="hidden">
             </div>
-            <div class="input-invalid" style="text-align: center;">
-                <label th:if="${param.error}" th:text="${session.SPRING_SECURITY_LAST_EXCEPTION} ? ${session.SPRING_SECURITY_LAST_EXCEPTION.message}"></label>
-            </div>
-            <button class="submit btn-login" disabled type="submit">登录</button>
-        </form>
-    </div>
-</div>
-
+        </div>
+        <button class="btn-login" disabled type="submit">登录</button>
+    </form>
+</main>
 <script>
-    document.getElementById("titleName").innerHTML = '统一授权平台'
-    const inputs = document.querySelectorAll('.login-input');
-    inputs.forEach(function (input) {
-        let parentElement = input.parentNode
-        let classList = parentElement.classList
-        if (input.value) {
-            parentElement.classList.add('fill-value-group');
-        }
-        input.addEventListener('focus', function () {
-            parentElement.classList.add('focus-group');
-        });
-        input.addEventListener('blur', function () {
-            classList.remove('focus-group');
-            if (input.value) {
-                classList.add('fill-value-group');
-            } else {
-                // classList.remove('fill-value-group');
-            }
-        });
+    const password = document.getElementById('password');
+    document.querySelector('.toggle').addEventListener('click', function () {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        this.title = show ? '隐藏密码' : '显示密码';
+        this.setAttribute('aria-label', this.title);
     });
 
-    $(function () {
-        const contentPath = "";
-        const imgUrl = contentPath + "auth/code/image";
-        const $accountForm = $('#accountForm');
-        // 提示图标
-        const errorIcon = '<i aria-hidden="true" class="fa fa-exclamation-triangle"></i>';
-        $accountForm.validate({
-            debug: false,
-            errorPlacement: function (error, element) {},
-            rules: {
-                username: {
-                    required: true,
-                    rangelength: [3, 10]
-                },
-                password: {
-                    required: true,
-                    rangelength: [3, 10]
-                },
-                captcha: {
-                    required: true,
-                    rangelength: [4, 6]
-                }
-            },
-            messages: {
-                username: {
-                    required: errorIcon + "请输入账号",
-                    rangelength: errorIcon + "账号长度为{0}-{1}个字符"
-                },
-                password: {
-                    required: errorIcon + "请输入密码",
-                    rangelength: errorIcon + "密码长度为{0}-{1}个字符"
-                },
-                captcha: {
-                    required: errorIcon + "请输入图形验证码",
-                    rangelength: errorIcon + "图形验证码长度为{0}-{1}个字符"
-                }
-            },
-            // 使用div标签，包裹提示信息，而后插入DOM
-            wrapper: "div",
-            showErrors: function (errorMap, errorList) {
-                this.defaultShowErrors();
-            },
-            success: function (label) {}
-        });
-
-        //获取图形验证码
-        function getCaptcha(formToken) {
-            const $this = $(".captcha-img");
-            const url = imgUrl + "?formToken=" + formToken + "&r=" + Math.random();
-            $this.attr('src', url);
+    $('#accountForm').validate({
+        errorElement: 'span',
+        errorPlacement: function (error, element) {
+            error.addClass('error-message').insertAfter(element.closest('.input-group'));
+        },
+        rules: {
+            username: {required: true, rangelength: [3, 20]},
+            password: {required: true, rangelength: [3, 20]}
+        },
+        messages: {
+            username: {required: '请输入账号', rangelength: '账号长度为 3 至 20 个字符'},
+            password: {required: '请输入密码', rangelength: '密码长度为 3 至 20 个字符'}
         }
-
-        //点击更新图形验证码
-        $('.captcha-img').click(function () {
-            const formToken = $("#formToken").val();
-            getCaptcha(formToken);
-        });
-        getCaptcha($("#formToken").val());
-
-        //点击切换密码显示
-        $('.hiddenPassword').click(function () {
-            let password = document.getElementById('password');
-            password.setAttribute('type', 'text');
-            $('.hiddenPassword').hide()
-            $('.showPassword').show()
-        });
-
-        //点击切换密码显示
-        $('.showPassword').click(function () {
-            let password = document.getElementById('password');
-            password.setAttribute('type', 'password');
-            $('.showPassword').hide()
-            $('.hiddenPassword').show()
-        });
-
-        // 构建滑动验证码
-        $('#slider-captcha-account').sliderCaptcha({
-            token: $('#formToken').val(),
-            successCallback: function (data) {
-                $('#accountForm > .btn-login').removeAttr('disabled');
-                console.log('滑块验证成功');
-            },
-            errorCallback: function () {
-                console.log('滑块验证失败');
-            }
-        });
-
     });
 
+    $('#slider-captcha-account').sliderCaptcha({
+        token: $('#formToken').val(),
+        successCallback: function () {
+            $('.btn-login').prop('disabled', false);
+        },
+        errorCallback: function () {
+            $(this).find('.slider-title').text('请重新拖到最右端');
+        }
+    });
 </script>
 </body>
 </html>

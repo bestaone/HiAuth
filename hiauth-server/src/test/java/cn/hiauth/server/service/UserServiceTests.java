@@ -60,10 +60,20 @@ class UserServiceTests {
         UserUpdateDto update = new UserUpdateDto();
         update.setId(id);
         update.setName(txtNew);
+        update.setOrgIds(Set.of(10021L, 10022L));
+        service.modify(10001L, update);
+        assertEquals(10021L, jdbc.queryForObject("SELECT org_id FROM t_org_user WHERE user_id=? AND is_primary", Long.class, id));
+
         update.setOrgIds(Set.of(10022L));
         service.modify(10001L, update);
         assertFalse(service.del(10002L, Set.of(id)));
         assertEquals(Set.of(10022L), orgService.findOrgIdsByUserId(10001L, id));
+        update.setOrgIds(null);
+        service.modify(10001L, update);
+        assertEquals(10022L, jdbc.queryForObject("SELECT org_id FROM t_org_user WHERE user_id=? AND is_primary", Long.class, id));
+        update.setOrgIds(Set.of());
+        service.modify(10001L, update);
+        assertTrue(orgService.findOrgIdsByUserId(10001L, id).isEmpty());
         assertTrue(service.del(10001L, Set.of(id)));
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM t_org_user WHERE user_id = ?", Integer.class, id));
     }

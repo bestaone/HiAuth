@@ -22,7 +22,7 @@ public interface ResourceMapper extends BaseMapper<Resource> {
     @Select("""
                 <script>
                 SELECT O.* FROM t_resource O
-                LEFT JOIN t_role_resource AS O1 ON O1.resource_id = O.id
+                LEFT JOIN t_role_resource AS O1 ON O1.resource_id = O.id AND O1.app_id = O.app_id
                 WHERE O.app_id=#{appId} AND O1.role_id IN <foreach collection='roleIds' item='id' open='(' separator=',' close=')'>#{id}</foreach>
                 </script>
             """)

@@ -7,6 +7,7 @@ import cn.hiauth.server.config.web.auth.AuthUser;
 import cn.hiauth.server.entity.*;
 import cn.hiauth.server.entity.bo.TenantAppInfo;
 import cn.hiauth.server.mapper.TenantAppMapper;
+import cn.hiauth.server.service.AccountService;
 import cn.hiauth.server.service.AppService;
 import cn.hiauth.server.service.TenantService;
 import cn.hiauth.server.service.UserService;
@@ -29,6 +30,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @Controller
@@ -46,6 +50,9 @@ public class IndexController {
 
     @Autowired
     private TenantService tenantService;
+
+    @Autowired
+    private AccountService accountService;
 
     @Autowired
     private AppService appService;
@@ -78,6 +85,7 @@ public class IndexController {
         }
         //如果主动添加了client_id,则跳转到对应的系统
         List<IndexTenantAppVo> indexTenantApps = tenantService.findIndexTenantAppByAccountId(authUser.getAccountId(), null);
+        addIdentity(model, authUser.getName(), authUser.getUsername(), authUser.getAvatarUrl());
         model.addAttribute("tenantApps", indexTenantApps);
         return "index";
     }
@@ -91,19 +99,29 @@ public class IndexController {
     }
 
     @GetMapping(value = {"/profile"})
-    public String profile(Authentication auth) {
+    public String profile(Authentication auth, Model model) {
+        AuthUser user = (AuthUser) auth.getPrincipal();
+        Account account = accountService.getById(user.getAccountId());
+        if (account == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "账号不存在");
+        }
+        addIdentity(model, account.getName(), account.getUsername(), account.getAvatarUrl());
+        model.addAttribute("username", account.getUsername());
+        model.addAttribute("phone", account.getPhoneNum());
+        model.addAttribute("status", account.getStatus());
+        model.addAttribute("registeredAt", account.getRegisteredAt());
+        model.addAttribute("lastLoginAt", account.getLastLoginAt());
         return "profile";
     }
 
-    @GetMapping(value = {"/setting"})
-    public String setting(Authentication auth) {
-        return "setting";
-    }
-
-    @ResponseBody
-    @GetMapping(value = {"/me"})
-    public String me() {
-        return "zhangsan";
+    private static void addIdentity(Model model, String name, String username, String avatarUrl) {
+        String displayName = StringUtils.hasText(name) ? name.strip() : username;
+        if (!StringUtils.hasText(displayName)) {
+            displayName = "用户";
+        }
+        model.addAttribute("displayName", displayName);
+        model.addAttribute("initial", displayName.substring(0, displayName.offsetByCodePoints(0, 1)));
+        model.addAttribute("avatarUrl", StringUtils.hasText(avatarUrl) ? avatarUrl : null);
     }
 
     @GetMapping(value = "/logout")

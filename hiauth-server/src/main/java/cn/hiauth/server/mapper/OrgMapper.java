@@ -24,33 +24,16 @@ public interface OrgMapper extends BaseMapper<Org> {
 
     @Insert("""
                 <script>
-                INSERT INTO t_org_user (id, user_id, org_id) VALUES
+                INSERT INTO t_org_user (id, user_id, org_id, is_primary) VALUES
                 <foreach collection="orgUsers" item="o" index="index" separator=",">
-                    (#{o.id}, #{o.userId}, #{o.orgId})
+                    (#{o.id}, #{o.userId}, #{o.orgId}, #{o.primary})
                 </foreach>
                 </script>
             """)
     void addOrgUser(@Param("orgUsers") List<Map<String, Object>> orgUsers);
 
-    @Insert("""
-                <script>
-                INSERT INTO t_org_user (id, user_id, org_id) VALUES
-                <foreach collection="orgUsers" item="o" index="index" separator=",">
-                    (#{o.id}, #{o.userId}, #{o.orgId})
-                </foreach>
-                ON CONFLICT DO NOTHING
-                </script>
-            """)
-    void modifyOrgUser(@Param("orgUsers") List<Map<String, Object>> orgUsers);
-
-    @Delete("""
-                <script>
-                DELETE FROM t_org_user ou USING t_user u
-                WHERE u.id = ou.user_id AND u.tid=#{tid} AND ou.user_id=#{userId}
-                    AND org_id NOT IN <foreach collection="orgIds" item="orgId" index="index" open="(" separator="," close=")">#{orgId}</foreach>
-                </script>
-            """)
-    void resetUserOrg(@Param("tid") Long tid, @Param("userId") Long userId, @Param("orgIds") Set<Long> orgIds);
+    @Select("SELECT org_id FROM t_org_user WHERE user_id=#{userId} AND is_primary")
+    Long primaryOrg(Long userId);
 
     @Delete("""
                 <script>

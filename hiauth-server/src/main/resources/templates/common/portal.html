@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · HiAuth|"></title>
+    <link rel="stylesheet" th:href="@{/static/bootstrap-5.3.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/static/css/portal.css}">
+</head>
+<body>
+<header th:fragment="header" class="portal-header">
+    <nav class="wrap bar" aria-label="用户导航">
+        <a class="brand" th:href="@{/}" aria-label="HiAuth 我的应用">
+            <img th:src="@{/static/favicon.ico}" width="28" height="28" alt="">HiAuth
+        </a>
+        <div class="dropdown">
+            <button class="identity dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span th:replace="~{common/portal :: avatar}"></span>
+                <span class="identity-name" th:text="${displayName}"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" th:href="@{/profile}">个人信息</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" th:href="@{/logout}">退出登录</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+<span th:fragment="avatar" class="avatar" aria-hidden="true">
+    <span th:text="${initial}"></span>
+    <img th:if="${avatarUrl != null}" th:src="${avatarUrl}" alt="">
+</span>
+<footer th:fragment="footer" class="wrap portal-footer">
+    <small>© HiAuth, Inc.</small>
+    <script th:src="@{/static/bootstrap-5.3.0/js/bootstrap.bundle.min.js}"></script>
+</footer>
+</body>
+</html>

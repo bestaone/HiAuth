@@ -22,7 +22,7 @@ export const zh = defineConfig({
     },
 
     footer: {
-      message: '基于 MIT 许可发布',
+      message: '基于 Apache License 2.0 发布',
       copyright: `版权所有 © 2024-${new Date().getFullYear()} 张国圣`
     },
 

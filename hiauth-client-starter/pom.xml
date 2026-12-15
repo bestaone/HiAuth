@@ -10,6 +10,13 @@
     <version>4.0.0</version>
     <packaging>pom</packaging>
 
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+
     <properties>
         <hiauth-client-commons.version>4.1.0-SNAPSHOT</hiauth-client-commons.version>
         <hiauth-client-spring-boot-starter.version>4.1.0-SNAPSHOT</hiauth-client-spring-boot-starter.version>
