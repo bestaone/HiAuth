@@ -1,0 +1,11 @@
+FROM registry-1.docker.io/library/eclipse-temurin:21-jre-noble
+
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Shanghai
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nginx curl unzip ca-certificates tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime \
+    && echo "$TZ" > /etc/timezone \
+    && mkdir -p /hiauth/conf /hiauth/logs /html/admin \
+    && java -version && nginx -t && curl --version && unzip -v

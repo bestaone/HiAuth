@@ -109,7 +109,7 @@ public class SimpleSecurityService implements SecurityService {
     }
 
     @Override
-    public Boolean switchTenant(Long tid) {
+    public TokenPair switchTenant(Long tid) {
         throw new IllegalArgumentException("请使用 /api/adminSpace/tenantMgr/switchTenant 获取新 Token");
     }
 

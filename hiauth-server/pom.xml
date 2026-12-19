@@ -25,6 +25,8 @@
     </licenses>
 
     <properties>
+        <app.build.timestamp>${maven.build.timestamp}</app.build.timestamp>
+        <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
         <scms.version>4.2.0-SNAPSHOT</scms.version>
         <java.version>21</java.version>
         <maven.compiler.source>21</maven.compiler.source>

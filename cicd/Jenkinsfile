@@ -1,5 +1,17 @@
+def buildImage(String arch) {
+    withEnv(["ARCH=$arch"]) {
+        sh '''
+            docker buildx build --platform "linux/$ARCH" --network=none --pull=false \\
+                --load --provenance=false --sbom=false --label "cn.hiauth.build=$BUILD_TAG" \\
+                -f cicd/Dockerfile -t "$IMAGE-$ARCH" .
+        '''
+    }
+}
+
 pipeline {
     agent any
+
+    options { disableConcurrentBuilds() }
 
     tools {
         jdk 'JDK21'
@@ -8,7 +20,8 @@ pipeline {
     environment {
         BUILD_VERSION = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
         CONFIG_FILE = '/var/jenkins_home/hiauth/conf/hiauth.properties'
-        // 兼容旧 buildx 的兜底开关
+        HIAUTH_CONFIG_FILE = "${CONFIG_FILE}"
+        IMAGE = 'bestaone/hiauth:4.0.0'
         BUILDX_NO_DEFAULT_ATTESTATIONS = '1'
     }
 
@@ -28,28 +41,30 @@ pipeline {
 
         stage('Install') {
             steps {
-                // -Dmaven.test.skip=false
                 sh 'mvn clean package'
-                // 解决构建报错问题
                 sh 'git config --unset-all --local core.hooksPath || true'
-                sh 'cd hiauth-front && pnpm install --frozen-lockfile && pnpm build:auth'
-                // sh "cd docs && pnpm install && pnpm run build"
-                sh 'docker stop hiauth || true'
-                sh 'docker rm -f hiauth || true'
-                sh 'docker rmi -f bestaone/hiauth:4.0.0 || true'
-                // 关键改动：用 buildx 构建并关闭 attestation，--load 让镜像进入本地 docker
-                sh 'docker buildx build --provenance=false --sbom=false -f ./cicd/Dockerfile -t bestaone/hiauth:4.0.0 --load .'
-                sh """
-                    docker run -d \
-                      --restart=always \
-                      -p 9080:80 \
-                      -v /opt/install/hiauth/conf:/hiauth/conf \
-                      -v /opt/install/hiauth/logs:/hiauth/logs \
-                      --name hiauth bestaone/hiauth:4.0.0
-                """
+                sh 'cd hiauth-front && pnpm install --prefer-offline --frozen-lockfile && pnpm build:auth'
+
+                script {
+                    parallel(
+                        AMD64: { buildImage('amd64') },
+                        ARM64: { buildImage('arm64') }
+                    )
+                }
+
+                sh '''
+                    set -eu
+                    arch=$(docker version --format '{{.Server.Arch}}')
+                    docker tag "${IMAGE}-$arch" "$IMAGE"
+                    docker rm -f hiauth || true
+                    docker run -d \\
+                      --restart=always \\
+                      -p 9080:80 \\
+                      -v /opt/install/hiauth/conf:/hiauth/conf \\
+                      -v /opt/install/hiauth/logs:/hiauth/logs \\
+                      --name hiauth "$IMAGE"
+                '''
             }
         }
-
     }
-
 }
