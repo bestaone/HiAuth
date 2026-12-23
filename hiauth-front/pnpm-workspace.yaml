@@ -120,7 +120,7 @@ catalog:
   dotenv: ^17.4.2
   echarts: ^6.1.0
   element-plus: ^2.14.3
-  es-toolkit: ^1.51.0
+  es-toolkit: ^1.53.1
   eslint: ^10.10.0
   eslint-plugin-better-tailwindcss: ^4.7.0
   eslint-plugin-command: ^3.5.3
